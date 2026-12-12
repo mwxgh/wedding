@@ -18,7 +18,7 @@ Turborepo monorepo (pnpm) gồm 2 app: `api` (NestJS) và `web` (Next.js). Cấu
 │   └── tooling/
 │       ├── eslint-config/      # @repo/eslint-config – base, next, react, nest
 │       └── typescript-config/  # @repo/typescript-config – base, nextjs, nestjs, react-library
-├── deploy/                     # Dockerfile cho từng app + docker-compose hạ tầng
+├── deploy/                     # Dockerfile cho từng app (compose chạy trên server nằm ở /srv/wedding)
 ├── turbo.json                  # pipeline task của Turborepo
 └── pnpm-workspace.yaml         # workspace + catalog phiên bản dùng chung
 ```
@@ -42,16 +42,31 @@ Yêu cầu Node >= 24 và pnpm 11.
 
 ```sh
 pnpm install
-cp deploy/.env.example deploy/.env
 cp apps/api/.env.example apps/api/.env
 cp apps/web/.env.example apps/web/.env
 cp packages/db/.env.example packages/db/.env
 
-pnpm infra:up       # PostgreSQL, Redis, RustFS
+pnpm infra:up       # = pnpm infra:up của ../turbo: PostgreSQL, Redis, RustFS dùng chung với turbo
 pnpm db:push        # đẩy schema vào DB + generate client và types
 pnpm db:seed
 pnpm dev            # chạy api + web
 ```
+
+### Môi trường: chỉ local và prod (như turbo)
+
+|          | Local                                                        | Prod (`maitinh-nguyenhanh.love`)                                               |
+| -------- | ------------------------------------------------------------ | ------------------------------------------------------------------------------ |
+| Hạ tầng  | container `turbo-base` của repo `../turbo` (`pnpm infra:up`) | stack `infra` trên server (`infra-postgres-1`, `infra-rustfs-1`), proxy `edge` |
+| Postgres | `app` / `app`, schema `wedding`                              | `postgres` / `postgres`, schema `wedding`                                      |
+| RustFS   | bucket `wedding` (api tự tạo), key dev của turbo             | bucket `wedding`                                                               |
+| Compose  | –                                                            | `/srv/wedding/docker-compose.yaml` + `.env` (trên server, không trong repo)    |
+| Deploy   | –                                                            | push `main` → CI build image → `ssh … sha-<sha>` chạy `/srv/wedding/deploy.sh` |
+
+`.env` local **không** trỏ lên DB / S3 của server.
+
+### Đăng nhập admin bằng Google
+
+Chỉ email đã có trong `admin_users` (Google xác nhận email) vào được, không tạo tài khoản mới. Bật khi đặt cả `OAUTH_GOOGLE_CLIENT_ID` và `OAUTH_GOOGLE_CLIENT_SECRET` (local: `apps/api/.env`; prod: `/srv/wedding/.env`). Redirect URI khai báo ở Google Cloud Console: `<PUBLIC_API_URL>/admin/auth/google/callback` (local `http://localhost:3001/…`, prod `https://api.maitinh-nguyenhanh.love/…`).
 
 ### PostgreSQL: một account, mỗi app một schema
 
@@ -78,7 +93,7 @@ postgresql://postgres:<mật khẩu>@127.0.0.1:5432/postgres?schema=wedding
 | `pnpm db:push`                     | Đẩy schema thẳng vào DB (kèm generate), chưa dùng migration   |
 | `pnpm db:check`                    | Kiểm tra DB có khớp schema không                              |
 | `pnpm db:studio`                   | Mở Prisma Studio                                              |
-| `pnpm infra:up` / `infra:down`     | Bật/tắt hạ tầng Docker                                        |
+| `pnpm infra:up` / `infra:down`     | Bật/tắt hạ tầng Docker của turbo-base (`../turbo`)            |
 
 ## Kiểu dữ liệu cho FE
 

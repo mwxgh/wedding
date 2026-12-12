@@ -10,6 +10,16 @@ export const config = {
     .split(',')
     .map((s) => s.trim()),
   databaseUrl: () => required('DATABASE_URL'),
+  /** Public URL of this api: Google sends the browser back to <it>/admin/auth/google/callback */
+  publicApiUrl: (process.env.PUBLIC_API_URL ?? 'http://localhost:3001').replace(
+    /\/$/,
+    '',
+  ),
+  /** Sign in with Google: on when both are set */
+  google: {
+    clientId: process.env.OAUTH_GOOGLE_CLIENT_ID ?? '',
+    clientSecret: process.env.OAUTH_GOOGLE_CLIENT_SECRET ?? '',
+  },
   jwt: {
     secret: () => required('JWT_SECRET'),
     expiresIn: process.env.JWT_EXPIRES_IN ?? '7d',

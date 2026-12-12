@@ -24,6 +24,11 @@ export interface LoginResponse {
   email: string;
 }
 
+/** Sign-in methods the admin login page offers */
+export interface AuthMethodsResponse {
+  google: boolean;
+}
+
 export interface RsvpItemInput {
   eventId: string;
   status: RsvpStatus;

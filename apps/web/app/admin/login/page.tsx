@@ -1,13 +1,17 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import { useRouter } from 'next/navigation';
 
 import { EyeIcon, EyeOffIcon, Loader2Icon } from 'lucide-react';
 
-import type { LoginRequest, LoginResponse } from '@repo/types';
-import { Button } from '@repo/ui/components/button';
+import type {
+  AuthMethodsResponse,
+  LoginRequest,
+  LoginResponse,
+} from '@repo/types';
+import { Button, buttonVariants } from '@repo/ui/components/button';
 import {
   Card,
   CardContent,
@@ -17,8 +21,18 @@ import {
 import { Input } from '@repo/ui/components/input';
 
 import { FormAlert, FormField } from '../../_components/common';
-import { clientFetch } from '../../_lib/api';
+import { PUBLIC_API_URL, clientFetch } from '../../_lib/api';
 import { useAuth } from '../_lib/auth';
+
+/** `?error=` codes from the Google callback (apps/api/src/auth/google.controller.ts) */
+const GOOGLE_ERRORS: Record<string, string> = {
+  not_admin: 'Tài khoản Google này không phải admin.',
+  email_not_verified: 'Google chưa xác nhận email của tài khoản này.',
+  cancelled: 'Đã huỷ đăng nhập bằng Google.',
+  invalid_state: 'Phiên đăng nhập Google đã hết hạn, hãy thử lại.',
+  google_off: 'Đăng nhập bằng Google chưa được bật.',
+  google_error: 'Google không phản hồi, hãy thử lại.',
+};
 
 export default function LoginPage() {
   const { login } = useAuth();
@@ -28,6 +42,25 @@ export default function LoginPage() {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+  const [google, setGoogle] = useState(false);
+
+  useEffect(() => {
+    // Google sign-in lands here with #token=… (success) or ?error=…
+    const token = new URLSearchParams(window.location.hash.slice(1)).get(
+      'token',
+    );
+    const code = new URLSearchParams(window.location.search).get('error');
+    if (token || code) window.history.replaceState(null, '', '/admin/login');
+    if (token) {
+      login(token);
+      router.replace('/admin');
+      return;
+    }
+    if (code) setError(GOOGLE_ERRORS[code] ?? 'Đăng nhập bằng Google lỗi.');
+    clientFetch<AuthMethodsResponse>('/admin/auth/methods')
+      .then((m) => setGoogle(m.google))
+      .catch(() => setGoogle(false));
+  }, [login, router]);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -131,6 +164,28 @@ export default function LoginPage() {
               {loading ? 'Đang đăng nhập…' : 'Đăng nhập'}
             </Button>
           </form>
+          {google && (
+            <>
+              <div
+                className={`my-4 flex items-center gap-3 text-xs
+                text-muted-foreground`}
+              >
+                <span className="h-px flex-1 bg-border" />
+                hoặc
+                <span className="h-px flex-1 bg-border" />
+              </div>
+              <a
+                href={`${PUBLIC_API_URL}/admin/auth/google`}
+                className={buttonVariants({
+                  variant: 'outline',
+                  size: 'lg',
+                  className: 'h-11 w-full',
+                })}
+              >
+                Đăng nhập bằng Google
+              </a>
+            </>
+          )}
         </CardContent>
       </Card>
     </main>

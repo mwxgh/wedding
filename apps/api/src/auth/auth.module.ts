@@ -4,6 +4,7 @@ import { JwtModule } from '@nestjs/jwt';
 import { config } from '../config';
 import { AuthController } from './auth.controller';
 import { AdminGuard } from './auth.guard';
+import { GoogleAuthController } from './google.controller';
 
 @Global()
 @Module({
@@ -15,7 +16,7 @@ import { AdminGuard } from './auth.guard';
       }),
     }),
   ],
-  controllers: [AuthController],
+  controllers: [AuthController, GoogleAuthController],
   providers: [AdminGuard],
   exports: [AdminGuard, JwtModule],
 })
