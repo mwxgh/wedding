@@ -15,7 +15,7 @@ x-common: &common
 services:
   postgres:
     <<: *common
-    image: postgres:${POSTGRES_VERSION:-17-alpine}
+    image: postgres:${POSTGRES_VERSION:-18-alpine}
     mem_limit: 384m
     environment:
       POSTGRES_DB: ${POSTGRES_DB:-postgres}
@@ -28,8 +28,10 @@ services:
       - shared_buffers=64MB
       - -c
       - max_connections=50
+    # Postgres 18 images keep data under /var/lib/postgresql/<major>/docker: mount the parent.
+    # New volume name: an older major's volume is never reused (upgrade = dump / restore).
     volumes:
-      - postgres-data:/var/lib/postgresql/data
+      - postgres18-data:/var/lib/postgresql
     healthcheck:
       test: ['CMD-SHELL', 'pg_isready -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"']
       interval: 10s
@@ -65,6 +67,10 @@ services:
       DATABASE_URL: &database-url postgresql://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-postgres}?schema=${POSTGRES_SCHEMA:-wedding}
       JWT_SECRET: ${JWT_SECRET:?required}
       JWT_EXPIRES_IN: 7d
+      # Google redirect URI: https://api.<DOMAIN>/admin/auth/google/callback
+      PUBLIC_API_URL: https://api.${DOMAIN}
+      OAUTH_GOOGLE_CLIENT_ID: ${OAUTH_GOOGLE_CLIENT_ID:-}
+      OAUTH_GOOGLE_CLIENT_SECRET: ${OAUTH_GOOGLE_CLIENT_SECRET:-}
       # Presigned photo URLs must point at the public host; requests from the
       # api reach it through Caddy on this machine (see extra_hosts).
       S3_ENDPOINT: https://s3.${DOMAIN}
@@ -116,7 +122,7 @@ services:
       - caddy-config:/config
 
 volumes:
-  postgres-data:
+  postgres18-data:
   rustfs-data:
   caddy-data:
   caddy-config:
