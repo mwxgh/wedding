@@ -85,6 +85,96 @@
   --gold-light: #ead09a;
 }
 
+/* Admin theme: graphite neutrals with a breath of ivory, one sage accent from the
+   brand. Light and dark are designed as a pair; text pairs >= 4.5:1, field borders
+   >= 3:1. Keyed on :root so portalled dialogs, menus and toasts pick it up; active
+   while the admin shell ([data-theme="admin"]) is mounted. */
+:root:has([data-theme='admin']) {
+  --radius: 0.75rem;
+  --background: oklch(0.985 0.002 95);
+  --foreground: oklch(0.2 0.006 160);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.2 0.006 160);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.2 0.006 160);
+  --primary: oklch(0.47 0.062 160);
+  --primary-foreground: oklch(0.99 0 0);
+  --secondary: oklch(0.955 0.014 160);
+  --secondary-foreground: oklch(0.36 0.05 160);
+  --muted: oklch(0.962 0.003 95);
+  --muted-foreground: oklch(0.5 0.008 150);
+  --accent: oklch(0.955 0.003 95);
+  --accent-foreground: oklch(0.2 0.006 160);
+  --destructive: oklch(0.54 0.17 27);
+  --success: oklch(0.5 0.1 155);
+  --warning: oklch(0.52 0.1 70);
+  --border: oklch(0.2 0.006 160 / 0.09);
+  --input: oklch(0.66 0.006 150);
+  --ring: oklch(0.47 0.062 160);
+  --chart-1: oklch(0.47 0.062 160);
+  --chart-2: oklch(0.72 0.12 75);
+  --chart-3: oklch(0.54 0.1 320);
+  --chart-4: oklch(0.88 0.004 95);
+  --chart-5: oklch(0.94 0.003 95);
+  --sidebar: oklch(0.97 0.003 95);
+  --sidebar-foreground: oklch(0.2 0.006 160);
+  --sidebar-primary: oklch(0.47 0.062 160);
+  --sidebar-primary-foreground: oklch(0.99 0 0);
+  --sidebar-accent: oklch(0.2 0.006 160 / 0.06);
+  --sidebar-accent-foreground: oklch(0.2 0.006 160);
+  --sidebar-border: oklch(0.2 0.006 160 / 0.08);
+  --sidebar-ring: oklch(0.47 0.062 160);
+  --rose-deep: oklch(0.36 0.05 160);
+  --gold: oklch(0.66 0.09 80);
+  --gold-light: oklch(0.9 0.05 85);
+}
+
+:root.dark:has([data-theme='admin']) {
+  --background: oklch(0.155 0.004 150);
+  --foreground: oklch(0.955 0.003 95);
+  --card: oklch(0.19 0.004 150);
+  --card-foreground: oklch(0.955 0.003 95);
+  --popover: oklch(0.215 0.005 150);
+  --popover-foreground: oklch(0.955 0.003 95);
+  --primary: oklch(0.78 0.075 160);
+  --primary-foreground: oklch(0.2 0.03 160);
+  --secondary: oklch(0.27 0.025 160);
+  --secondary-foreground: oklch(0.88 0.045 160);
+  --muted: oklch(0.235 0.004 150);
+  --muted-foreground: oklch(0.71 0.006 95);
+  --accent: oklch(0.255 0.004 150);
+  --accent-foreground: oklch(0.955 0.003 95);
+  --destructive: oklch(0.7 0.16 25);
+  --success: oklch(0.76 0.12 155);
+  --warning: oklch(0.8 0.11 75);
+  --border: oklch(1 0 0 / 0.09);
+  --input: oklch(1 0 0 / 0.3);
+  --ring: oklch(0.78 0.075 160);
+  --chart-1: oklch(0.78 0.075 160);
+  --chart-2: oklch(0.79 0.11 75);
+  --chart-3: oklch(0.72 0.1 320);
+  --chart-4: oklch(0.36 0.005 150);
+  --chart-5: oklch(0.28 0.004 150);
+  --sidebar: oklch(0.175 0.004 150);
+  --sidebar-foreground: oklch(0.955 0.003 95);
+  --sidebar-primary: oklch(0.78 0.075 160);
+  --sidebar-primary-foreground: oklch(0.2 0.03 160);
+  --sidebar-accent: oklch(1 0 0 / 0.07);
+  --sidebar-accent-foreground: oklch(0.985 0 0);
+  --sidebar-border: oklch(1 0 0 / 0.08);
+  --sidebar-ring: oklch(0.78 0.075 160);
+  --rose-deep: oklch(0.88 0.045 160);
+  --gold: oklch(0.8 0.09 80);
+  --gold-light: oklch(0.4 0.05 80);
+}
+
+/* Admin type: Geist for the interface (Vietnamese subset), Geist Mono for figures.
+   On body so dialogs portalled out of the shell use it too. */
+body:has([data-theme='admin']) {
+  --font-be-vietnam: var(--font-geist);
+  --font-playfair: var(--font-geist);
+}
+
 /* Thin high-contrast serif for the invitation (falls back to Playfair) */
 [data-theme='invite'] {
   --font-playfair: var(--font-cormorant);
@@ -94,6 +184,7 @@
   --font-sans: var(--font-be-vietnam), ui-sans-serif, system-ui, sans-serif;
   --font-serif: var(--font-playfair), Georgia, serif;
   --font-script: var(--font-dancing), cursive;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
   /* Han characters (囍) — web font first, then common system CJK serifs */
   --font-han:
     var(--font-noto-han), 'Songti TC', 'Noto Serif CJK TC', 'SimSun', serif;
