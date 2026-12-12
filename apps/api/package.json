@@ -26,12 +26,12 @@
     "class-transformer": "catalog:",
     "class-validator": "catalog:",
     "dotenv": "catalog:",
-    "nanoid": "5.1.6",
+    "nanoid": "5.1.16",
     "reflect-metadata": "catalog:",
     "rxjs": "catalog:"
   },
   "devDependencies": {
-    "@nestjs/cli": "12.0.8",
+    "@nestjs/cli": "12.0.15",
     "@nestjs/schematics": "^12.0.0",
     "@repo/eslint-config": "workspace:*",
     "@repo/types": "workspace:*",
