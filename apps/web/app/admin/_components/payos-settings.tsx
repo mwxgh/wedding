@@ -51,7 +51,7 @@ export function PayosSettings() {
   return (
     <Card className="mb-6">
       <CardHeader>
-        <CardTitle className="flex items-center gap-3 font-serif text-xl">
+        <CardTitle className="flex items-center gap-3 text-xl">
           <span
             className={`grid size-9 place-items-center rounded-xl bg-secondary
               text-primary`}
@@ -157,9 +157,7 @@ function ChannelForm({
         sm:p-5`}
     >
       <div className="flex items-center justify-between gap-2">
-        <strong className="font-serif text-lg font-medium">
-          {SIDE_LABEL[c.side]}
-        </strong>
+        <strong className="text-lg font-medium">{SIDE_LABEL[c.side]}</strong>
         {c.configured ? (
           <span
             className={`inline-flex items-center gap-1.5 rounded-full px-2.5

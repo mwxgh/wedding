@@ -27,14 +27,8 @@ export function PageHeader({
   actions?: ReactNode;
 }) {
   return (
-    <div
-      className={`mb-6 flex flex-wrap items-end justify-between gap-4 border-b
-        pb-5 md:mb-8`}
-    >
-      <h1
-        className={`font-serif text-3xl font-semibold tracking-tight
-          md:text-4xl`}
-      >
+    <div className="mb-6 flex flex-wrap items-end justify-between gap-4 md:mb-8">
+      <h1 className="text-2xl font-semibold tracking-tight md:text-[1.75rem]">
         {title}
       </h1>
       {actions && (
@@ -76,7 +70,7 @@ export function ListSkeleton({ rows = 4 }: { rows?: number }) {
   return (
     <div className="grid gap-3" role="status" aria-busy aria-label="Đang tải…">
       {Array.from({ length: rows }, (_, i) => (
-        <Skeleton key={i} className="h-20 rounded-2xl" />
+        <Skeleton key={i} className="h-16 rounded-xl" />
       ))}
     </div>
   );
@@ -158,7 +152,7 @@ export function FormDialog({
     <Dialog open={open} onOpenChange={(o) => !o && void requestClose()}>
       <DialogContent className="sm:max-w-xl">
         <DialogHeader>
-          <DialogTitle className="font-serif text-xl">{title}</DialogTitle>
+          <DialogTitle className="text-lg">{title}</DialogTitle>
           {description && <DialogDescription>{description}</DialogDescription>}
         </DialogHeader>
         <form

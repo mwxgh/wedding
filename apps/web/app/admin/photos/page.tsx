@@ -209,8 +209,7 @@ export default function PhotosAdminPage() {
         {photos?.map((p) => (
           <Card
             key={p.id}
-            className={`group/photo gap-3 pt-0 transition-shadow
-            hover:shadow-lift`}
+            className={'group/photo gap-3 pt-0 transition-shadow'}
           >
             <div className="relative aspect-square overflow-hidden bg-muted">
               {/* eslint-disable-next-line @next/next/no-img-element -- presigned RustFS URLs */}
@@ -263,8 +262,9 @@ export default function PhotosAdminPage() {
                   </Button>
                 )}
                 <Button
-                  variant="destructive"
+                  variant="ghost"
                   size="icon-sm"
+                  data-tone="danger"
                   className="ml-auto max-sm:size-11"
                   title="Xoá"
                   aria-label={`Xoá ${photoName(p)}`}

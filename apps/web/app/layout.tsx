@@ -5,6 +5,8 @@ import {
   Be_Vietnam_Pro,
   Cormorant_Garamond,
   Dancing_Script,
+  Geist,
+  Geist_Mono,
   Noto_Serif_TC,
   Playfair_Display,
 } from 'next/font/google';
@@ -43,6 +45,18 @@ const script = Dancing_Script({
   preload: false,
 });
 
+// Admin interface type (see [data-theme='admin']): not preloaded on the invitation
+const geist = Geist({
+  subsets: ['latin', 'vietnamese'],
+  variable: '--font-geist',
+  preload: false,
+});
+const geistMono = Geist_Mono({
+  subsets: ['latin'],
+  variable: '--font-geist-mono',
+  preload: false,
+});
+
 export const metadata: Metadata = {
   title: 'Thiệp cưới',
   description: 'Trân trọng kính mời bạn đến chung vui cùng chúng mình',
@@ -58,8 +72,9 @@ export default function RootLayout({
       <body
         suppressHydrationWarning
         className={`${sans.variable} ${serif.variable} ${script.variable}
-          ${han.variable} ${display.variable} min-h-dvh overflow-x-hidden
-          font-sans leading-relaxed antialiased selection:bg-primary/15`}
+          ${han.variable} ${display.variable} ${geist.variable}
+          ${geistMono.variable} min-h-dvh overflow-x-hidden font-sans
+          leading-relaxed antialiased selection:bg-primary/15`}
       >
         {children}
         <Toaster theme="light" position="top-center" richColors />

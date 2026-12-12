@@ -291,7 +291,7 @@ export function ExpensesTab({
           return (
             <Card key={category}>
               <CardHeader>
-                <CardTitle className="font-serif text-lg">
+                <CardTitle className="text-lg">
                   {PLAN_CATEGORY_LABEL[category]}
                 </CardTitle>
                 <CardAction
@@ -423,8 +423,9 @@ export function ExpensesTab({
                           <PencilIcon aria-hidden />
                         </Button>
                         <Button
-                          variant="destructive"
+                          variant="ghost"
                           size="icon-sm"
+                          data-tone="danger"
                           className="max-sm:size-11"
                           title="Xoá"
                           aria-label={`Xoá khoản chi "${e.name}"`}

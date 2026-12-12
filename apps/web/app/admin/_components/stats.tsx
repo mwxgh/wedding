@@ -22,15 +22,15 @@ export function Panel({
     <motion.div
       // grid items default to min-width:auto; charts would push them wider
       className={cn('min-w-0', className)}
-      initial={reduce ? false : { opacity: 0, y: 14 }}
+      initial={reduce ? false : { opacity: 0, y: 6 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.45, delay: index * 0.05, ease: 'easeOut' }}
+      transition={{
+        duration: 0.32,
+        delay: Math.min(index, 6) * 0.03,
+        ease: [0.2, 0, 0, 1],
+      }}
     >
-      <Card
-        className={'h-full transition-shadow duration-300 hover:shadow-lift'}
-      >
-        {children}
-      </Card>
+      <Card className="h-full">{children}</Card>
     </motion.div>
   );
 }
@@ -134,45 +134,7 @@ export function Meter({
   );
 }
 
-/** Tiny trend line: history in the de-emphasis ink, the latest point accented. */
-export function Sparkline({ values }: { values: number[] }) {
-  if (values.length < 2) return null;
-  const w = 96;
-  const h = 28;
-  const max = Math.max(1, ...values);
-  const pts = values.map((v, i) => [
-    (i / (values.length - 1)) * w,
-    h - 3 - (v / max) * (h - 6),
-  ]);
-  const last = pts.at(-1)!;
-  return (
-    <svg
-      viewBox={`0 0 ${w} ${h}`}
-      className="h-7 w-24 overflow-visible"
-      aria-hidden
-    >
-      <polyline
-        points={pts.map((p) => p.join(',')).join(' ')}
-        fill="none"
-        stroke="var(--muted-foreground)"
-        strokeOpacity={0.45}
-        strokeWidth={1.5}
-        strokeLinejoin="round"
-        strokeLinecap="round"
-      />
-      <circle
-        cx={last[0]}
-        cy={last[1]}
-        r={3.5}
-        fill="var(--chart-1)"
-        stroke="var(--card)"
-        strokeWidth={2}
-      />
-    </svg>
-  );
-}
-
-/** label · value · context, with an optional meter or sparkline. */
+/** label · value · context, with an optional meter. */
 export function StatTile({
   index,
   label,
@@ -181,7 +143,6 @@ export function StatTile({
   decimals,
   context,
   meter,
-  trend,
 }: {
   index?: number;
   label: string;
@@ -190,7 +151,6 @@ export function StatTile({
   decimals?: number;
   context?: ReactNode;
   meter?: { value: number; max: number };
-  trend?: number[];
 }) {
   return (
     <Panel index={index}>
@@ -199,9 +159,8 @@ export function StatTile({
           <span className="text-sm font-medium text-muted-foreground">
             {label}
           </span>
-          {trend && <Sparkline values={trend} />}
         </div>
-        <p className="text-3xl font-semibold tracking-tight tabular-nums">
+        <p className="text-3xl font-medium tracking-tight tabular-nums">
           <Count value={value} decimals={decimals} />
           {suffix && (
             <span className="ml-1 text-base font-medium text-muted-foreground">

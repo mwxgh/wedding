@@ -156,17 +156,7 @@ export default function DashboardPage() {
     if (!data) return null;
     // the main event is the one most guests are invited to
     const main = [...data.events].sort((a, b) => b.invited - a.invited)[0];
-    let opened = 0;
-    let responded = 0;
-    const openedTrend: number[] = [];
-    const respondedTrend: number[] = [];
-    for (const d of data.timeline.slice(-14)) {
-      opened += d.opened;
-      responded += d.responded;
-      openedTrend.push(opened);
-      respondedTrend.push(responded);
-    }
-    return { main, openedTrend, respondedTrend };
+    return { main };
   }, [data]);
 
   return (
@@ -177,21 +167,13 @@ export default function DashboardPage() {
       {data && derived && (
         <div className="grid gap-4 md:gap-5 lg:grid-cols-12">
           {/* hero: the one number this dashboard leads with */}
-          <Panel
-            index={0}
-            className={`lg:col-span-4 [&>[data-slot=card]]:bg-linear-to-br
-            [&>[data-slot=card]]:from-secondary [&>[data-slot=card]]:via-card
-            [&>[data-slot=card]]:to-accent/60`}
-          >
+          <Panel index={0} className="lg:col-span-4">
             <CardContent className="flex h-full flex-col gap-3">
-              <span className="text-sm font-medium text-secondary-foreground">
+              <span className="text-sm text-muted-foreground">
                 Khách đã xác nhận
                 {derived.main && ` · ${derived.main.name}`}
               </span>
-              <p
-                className={`font-serif text-6xl font-semibold tracking-tight
-                text-rose-deep tabular-nums`}
-              >
+              <p className="text-6xl font-medium tracking-tight tabular-nums">
                 <Count value={derived.main?.headcount ?? 0} />
               </p>
               <Meter
@@ -238,7 +220,6 @@ export default function DashboardPage() {
                 max: data.invitations.total,
               }}
               context={`${pct(data.invitations.opened, data.invitations.total)}% số thiệp`}
-              trend={derived.openedTrend}
             />
             <StatTile
               index={3}
@@ -249,7 +230,6 @@ export default function DashboardPage() {
                 max: data.invitations.total,
               }}
               context={`${pct(data.invitations.responded, data.invitations.opened)}% người đã mở`}
-              trend={derived.respondedTrend}
             />
             <StatTile
               index={4}

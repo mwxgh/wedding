@@ -197,9 +197,7 @@ export default function EventsPage() {
           <Card key={ev.id}>
             <CardHeader>
               <CardTitle className="flex flex-wrap items-center gap-2">
-                <span className="font-serif text-2xl text-rose-deep">
-                  {ev.name}
-                </span>
+                <span className="text-2xl text-rose-deep">{ev.name}</span>
                 <Badge variant="secondary">{SIDE_LABEL[ev.side]}</Badge>
               </CardTitle>
               <CardDescription
@@ -248,8 +246,9 @@ export default function EventsPage() {
                   <PencilIcon />
                 </Button>
                 <Button
-                  variant="destructive"
+                  variant="ghost"
                   size="icon"
+                  data-tone="danger"
                   className="max-sm:size-11"
                   title="Xoá"
                   aria-label={`Xoá sự kiện ${ev.name}`}
@@ -263,7 +262,7 @@ export default function EventsPage() {
             <CardContent className="border-t pt-5">
               <h3
                 className={`mb-3 flex items-center gap-2 text-sm font-semibold
-                tracking-wide text-muted-foreground uppercase`}
+                text-muted-foreground`}
               >
                 <UtensilsIcon aria-hidden className="size-4" />
                 Bàn tiệc

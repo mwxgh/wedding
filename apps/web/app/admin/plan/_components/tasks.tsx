@@ -298,8 +298,9 @@ export function TasksTab({
                         <PencilIcon aria-hidden />
                       </Button>
                       <Button
-                        variant="destructive"
+                        variant="ghost"
                         size="icon-sm"
+                        data-tone="danger"
                         className="max-sm:size-11"
                         title="Xoá"
                         aria-label={`Xoá việc "${t.title}"`}

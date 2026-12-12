@@ -305,8 +305,9 @@ export default function InvitationsPage() {
         <PencilIcon />
       </Button>
       <Button
-        variant="destructive"
+        variant="ghost"
         size="icon"
+        data-tone="danger"
         className="max-sm:size-11"
         title="Xoá"
         aria-label={`Xoá thiệp của ${inv.name}`}
@@ -403,8 +404,8 @@ export default function InvitationsPage() {
       <ErrorAlert error={error} onRetry={reload} />
 
       <div
-        className={`mb-4 flex flex-col gap-3 rounded-2xl border bg-card p-3
-          shadow-soft sm:flex-row sm:items-center`}
+        className={`mb-4 flex flex-col gap-2 rounded-xl border bg-card p-2
+          sm:flex-row sm:flex-wrap sm:items-center`}
       >
         <div className="relative w-full sm:max-w-72">
           <SearchIcon
@@ -423,7 +424,7 @@ export default function InvitationsPage() {
         </div>
         <NativeSelect
           aria-label="Lọc theo bên"
-          className="w-full sm:w-auto"
+          className="w-full sm:w-auto sm:shrink-0"
           value={filter}
           onChange={(e) => setFilter(e.target.value || null)}
         >
@@ -434,7 +435,7 @@ export default function InvitationsPage() {
         </NativeSelect>
         <NativeSelect
           aria-label="Lọc theo nhóm"
-          className="w-full sm:w-auto"
+          className="w-full sm:w-auto sm:shrink-0"
           value={group}
           onChange={(e) => setGroup(e.target.value || null)}
         >
@@ -452,7 +453,7 @@ export default function InvitationsPage() {
         </NativeSelect>
         <NativeSelect
           aria-label="Lọc theo RSVP"
-          className="w-full sm:w-auto"
+          className="w-full sm:w-auto sm:shrink-0"
           value={rsvp}
           onChange={(e) => setRsvp(e.target.value || null)}
         >
@@ -466,7 +467,7 @@ export default function InvitationsPage() {
             Chưa mở thiệp
           </NativeSelectOption>
         </NativeSelect>
-        <div className="relative w-full sm:w-auto">
+        <div className="relative w-full sm:w-auto sm:shrink-0">
           <ArrowDownUpIcon
             aria-hidden
             className={`pointer-events-none absolute top-1/2 left-3 z-10 size-4
@@ -562,7 +563,7 @@ export default function InvitationsPage() {
                     <span
                       aria-hidden
                       className={`grid size-9 shrink-0 place-items-center
-                      rounded-full bg-secondary font-serif text-sm font-semibold
+                      rounded-full bg-secondary text-sm font-semibold
                       text-secondary-foreground`}
                     >
                       {inv.name.trim().charAt(0).toUpperCase()}

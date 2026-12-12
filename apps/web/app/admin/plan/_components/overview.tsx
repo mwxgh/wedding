@@ -70,17 +70,14 @@ function Money({
     <Panel index={index}>
       <CardContent className="flex h-full flex-col gap-3">
         <div className="flex min-h-8 items-start justify-between gap-2">
-          <span
-            className={`text-xs font-medium tracking-wide text-muted-foreground
-              uppercase`}
-          >
+          <span className={'text-xs font-medium text-muted-foreground'}>
             {label}
           </span>
           {action}
         </div>
         <p
-          className={`font-serif text-3xl font-semibold tracking-tight
-            tabular-nums sm:text-4xl`}
+          className={`text-3xl font-semibold tracking-tight tabular-nums
+            sm:text-4xl`}
         >
           <Count value={value / 1e6} decimals={1} />
           <span

@@ -226,7 +226,7 @@ export default function SettingsPage() {
         <>
           <Card className="mb-6">
             <CardHeader>
-              <CardTitle className="flex items-center gap-3 font-serif text-xl">
+              <CardTitle className="flex items-center gap-3 text-xl">
                 <span
                   className={`grid size-9 place-items-center rounded-xl
                   bg-secondary text-primary`}
@@ -355,7 +355,7 @@ export default function SettingsPage() {
 
           <Card className="mb-6">
             <CardHeader>
-              <CardTitle className="flex items-center gap-3 font-serif text-xl">
+              <CardTitle className="flex items-center gap-3 text-xl">
                 <span
                   className={`grid size-9 place-items-center rounded-xl
                   bg-secondary text-primary`}

@@ -269,10 +269,7 @@ export default function GiftsPage() {
         {tiles.map((t, i) => (
           <Panel key={t.label} index={i}>
             <CardContent className="flex flex-col gap-1.5">
-              <span
-                className={`text-xs font-medium tracking-wide
-                text-muted-foreground uppercase`}
-              >
+              <span className={'text-xs font-medium text-muted-foreground'}>
                 {t.label}
               </span>
               <p className="text-3xl font-semibold tracking-tight tabular-nums">
@@ -295,15 +292,15 @@ export default function GiftsPage() {
       </div>
 
       <div
-        className={`mb-4 flex flex-col gap-3 rounded-2xl border bg-card p-3
-          shadow-soft sm:flex-row sm:items-center`}
+        className={`mb-4 flex flex-col gap-2 rounded-xl border bg-card p-2
+          sm:flex-row sm:flex-wrap sm:items-center`}
       >
         <SlidersHorizontalIcon
           aria-hidden
           className="hidden size-4 text-muted-foreground sm:block"
         />
         <NativeSelect
-          className="w-full sm:w-auto"
+          className="w-full sm:w-auto sm:shrink-0"
           aria-label="Nguồn"
           value={source}
           onChange={(e) => setSource(e.target.value || null)}
@@ -313,7 +310,7 @@ export default function GiftsPage() {
           <NativeSelectOption value="MANUAL">Ghi tay</NativeSelectOption>
         </NativeSelect>
         <NativeSelect
-          className="w-full sm:w-auto"
+          className="w-full sm:w-auto sm:shrink-0"
           aria-label="Bên nhận"
           value={side}
           onChange={(e) => setSide(e.target.value || null)}
@@ -432,8 +429,9 @@ export default function GiftsPage() {
                       <PencilIcon />
                     </Button>
                     <Button
-                      variant="destructive"
+                      variant="ghost"
                       size="icon"
+                      data-tone="danger"
                       className="max-sm:size-11"
                       title="Xoá"
                       aria-label={`Xoá khoản mừng của ${g.giverName}`}

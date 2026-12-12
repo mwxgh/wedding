@@ -81,12 +81,12 @@ export default function GuestbookAdminPage() {
       {!data && !error && <ListSkeleton />}
       <div className="grid gap-4">
         {entries?.map((e) => (
-          <Card key={e.id} className="transition-shadow hover:shadow-lift">
+          <Card key={e.id} className="transition-shadow">
             <CardHeader className="gap-y-3">
               <div className="flex items-center gap-3">
                 <Avatar className="size-10 shrink-0">
                   <AvatarFallback
-                    className={`bg-secondary font-serif text-base
+                    className={`bg-secondary text-base
                     text-secondary-foreground`}
                   >
                     {e.authorName.trim().charAt(0).toUpperCase() || '?'}
@@ -130,8 +130,9 @@ export default function GuestbookAdminPage() {
                   </Button>
                 )}
                 <Button
-                  variant="destructive"
+                  variant="ghost"
                   size="icon-sm"
+                  data-tone="danger"
                   className="max-sm:size-11"
                   title="Xoá"
                   aria-label={`Xoá lời chúc của ${e.authorName}`}
