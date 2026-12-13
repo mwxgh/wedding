@@ -1,4 +1,4 @@
-import { Injectable, type MessageEvent } from '@nestjs/common';
+import { Injectable, Logger, type MessageEvent } from '@nestjs/common';
 
 import { type Observable, Subject, interval, map, merge } from 'rxjs';
 
@@ -15,6 +15,7 @@ import { StorageService } from '../storage/storage.service';
  */
 @Injectable()
 export class GuestbookFeed {
+  private readonly logger = new Logger(GuestbookFeed.name);
   private readonly approved = new Subject<PublicGuestbookEntryData>();
 
   constructor(private readonly storage: StorageService) {}
@@ -30,6 +31,7 @@ export class GuestbookFeed {
     };
   }
 
+  /** Never throws: the entry is already saved, the live push is a bonus. */
   async publish({
     id,
     authorName,
@@ -37,9 +39,13 @@ export class GuestbookFeed {
     createdAt,
     photoKey,
   }: GuestbookRow) {
-    this.approved.next(
-      await this.toPublic({ id, authorName, message, createdAt, photoKey }),
-    );
+    try {
+      this.approved.next(
+        await this.toPublic({ id, authorName, message, createdAt, photoKey }),
+      );
+    } catch (err) {
+      this.logger.warn(`Wish ${id} not pushed live: ${(err as Error).message}`);
+    }
   }
 
   /** `wish` events, plus a `ping` every 25 s so proxies keep the stream open. */

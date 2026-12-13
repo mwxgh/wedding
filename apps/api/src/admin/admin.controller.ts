@@ -94,7 +94,9 @@ export class AdminController {
       this.prisma.guestbookEntry.count({
         where: { status: ModerationStatus.PENDING },
       }),
-      this.prisma.guestbookEntry.count({ where: { aiNote: { not: null } } }),
+      this.prisma.guestbookEntry.count({
+        where: { status: ModerationStatus.HIDDEN, aiNote: { not: null } },
+      }),
       this.prisma.photo.count({
         where: { status: ModerationStatus.PENDING },
       }),
@@ -231,9 +233,14 @@ export class AdminController {
   @Get('guestbook')
   async guestbook(
     @Query('status') status?: ModerationStatus,
+    /** `1`: only the AI rejections no admin has looked at yet */
+    @Query('ai') ai?: string,
   ): Promise<AdminGuestbookEntryData[]> {
     const rows = await this.prisma.guestbookEntry.findMany({
-      where: status ? { status } : undefined,
+      where: {
+        ...(status && { status }),
+        ...(ai === '1' && { aiNote: { not: null } }),
+      },
       orderBy: { createdAt: 'desc' },
       include: adminGuestbookInclude,
     });

@@ -2,6 +2,7 @@ import 'dotenv/config';
 
 import { ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
+import type { NestExpressApplication } from '@nestjs/platform-express';
 
 import { PrismaExceptionFilter } from '@repo/db/nest';
 
@@ -16,7 +17,9 @@ import { config } from './config';
 };
 
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule);
+  const app = await NestFactory.create<NestExpressApplication>(AppModule);
+  // req.ip = the client as seen by the one proxy in front (Caddy), for rate limits
+  app.set('trust proxy', 1);
   app.enableCors({ origin: config.webOrigins });
   app.useGlobalPipes(new ValidationPipe({ whitelist: true, transform: true }));
   app.useGlobalFilters(new PrismaExceptionFilter());

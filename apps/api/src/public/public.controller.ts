@@ -5,22 +5,28 @@ import {
   Body,
   Controller,
   Get,
+  HttpException,
+  HttpStatus,
   type MessageEvent,
   NotFoundException,
   Param,
   Post,
+  Req,
   Sse,
   UploadedFile,
   UseInterceptors,
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 
+import type { Request } from 'express';
 import type { Observable } from 'rxjs';
 
 import { ModerationStatus, RsvpStatus } from '@repo/db';
 import { PrismaService } from '@repo/db/nest';
 import type { OkResponse } from '@repo/types';
 
+import { sniffImage } from '../common/image-type';
+import { RateLimiter } from '../common/rate-limit';
 import {
   type PublicGalleryData,
   type PublicGuestbookEntryData,
@@ -38,11 +44,11 @@ import { CheckinDto, GuestPhotoDto, GuestbookDto, RsvpDto } from './public.dto';
 
 /** Check-in photos come resized from the camera page; this only stops abuse. */
 const CHECKIN_MAX_BYTES = 8 * 1024 * 1024;
-const CHECKIN_MIME: Record<string, string> = {
-  'image/jpeg': 'jpg',
-  'image/png': 'png',
-  'image/webp': 'webp',
-};
+/**
+ * Check-ins per client IP and minute. Generous because guests on the
+ * venue Wi-Fi share one public IP; a script is still stopped quickly.
+ */
+const checkinLimiter = new RateLimiter(20, 60_000);
 
 @Controller('public')
 export class PublicController {
@@ -181,41 +187,54 @@ export class PublicController {
     FileInterceptor('file', { limits: { fileSize: CHECKIN_MAX_BYTES } }),
   )
   async checkin(
+    @Req() req: Request,
     @UploadedFile() file: Express.Multer.File | undefined,
     @Body() dto: CheckinDto,
   ): Promise<OkResponse> {
+    if (!checkinLimiter.hit(req.ip ?? 'unknown')) {
+      throw new HttpException(
+        'Bạn gửi nhanh quá, thử lại sau ít phút nhé',
+        HttpStatus.TOO_MANY_REQUESTS,
+      );
+    }
     if (!file) throw new BadRequestException('Thiếu ảnh check-in');
-    const ext = CHECKIN_MIME[file.mimetype];
-    if (!ext) throw new BadRequestException('Chỉ hỗ trợ ảnh JPG, PNG, WEBP');
+    const type = sniffImage(file.buffer);
+    if (!type) throw new BadRequestException('Chỉ hỗ trợ ảnh JPG, PNG, WEBP');
 
-    const photoKey = `checkin/${randomUUID()}.${ext}`;
-    await this.storage.put(photoKey, file.buffer, file.mimetype);
+    const photoKey = `checkin/${randomUUID()}.${type.ext}`;
+    await this.storage.put(photoKey, file.buffer, type.mime);
 
-    const authorName = dto.authorName.trim();
-    const message = dto.message?.trim() ?? '';
-    const verdict = await this.moderation.review({
-      authorName,
-      message,
-      image: file,
-    });
-    const entry = await this.prisma.guestbookEntry.create({
-      data: {
+    try {
+      const authorName = dto.authorName.trim();
+      const message = dto.message?.trim() ?? '';
+      const verdict = await this.moderation.review({
         authorName,
         message,
-        photoKey,
-        status: !verdict
-          ? ModerationStatus.PENDING
-          : verdict.approve
-            ? ModerationStatus.APPROVED
-            : ModerationStatus.HIDDEN,
-        aiNote:
-          verdict && !verdict.approve ? verdict.reason || 'AI từ chối' : null,
-      },
-    });
-    if (entry.status === ModerationStatus.APPROVED) {
-      await this.guestbookFeed.publish(entry);
+        image: { buffer: file.buffer, mimetype: type.mime },
+      });
+      const entry = await this.prisma.guestbookEntry.create({
+        data: {
+          authorName,
+          message,
+          photoKey,
+          status: !verdict
+            ? ModerationStatus.PENDING
+            : verdict.approve
+              ? ModerationStatus.APPROVED
+              : ModerationStatus.HIDDEN,
+          aiNote:
+            verdict && !verdict.approve ? verdict.reason || 'AI từ chối' : null,
+        },
+      });
+      if (entry.status === ModerationStatus.APPROVED) {
+        await this.guestbookFeed.publish(entry);
+      }
+      return { ok: true, pending: entry.status !== ModerationStatus.APPROVED };
+    } catch (err) {
+      // no row points at the photo: do not leave it behind in storage
+      await this.storage.remove(photoKey).catch(() => undefined);
+      throw err;
     }
-    return { ok: true, pending: entry.status !== ModerationStatus.APPROVED };
   }
 
   @Get('photos')

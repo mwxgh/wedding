@@ -12,7 +12,8 @@ import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 
 import { config } from '../config';
 
-const SIGNED_URL_TTL_SECONDS = 60 * 60;
+// long enough for pages left open through a whole party (wish wall, album)
+const SIGNED_URL_TTL_SECONDS = 24 * 60 * 60;
 
 @Injectable()
 export class StorageService implements OnModuleInit {
