@@ -4,11 +4,11 @@ import type {
   PublicInvitation,
   PublicWedding,
 } from '@repo/types';
-import { LoveCursor } from '@repo/ui/components/love-cursor';
 import { SoundToggle } from '@repo/ui/components/sound-toggle';
 import { formatLunarDate, weddingStart } from '@repo/utils';
 
 import { serverGet } from '../_lib/api';
+import { dateParts } from '../_lib/format';
 import { Announcement } from './Announcement';
 import { Countdown } from './Countdown';
 import { EventCard } from './EventCard';
@@ -16,13 +16,20 @@ import { Gallery } from './Gallery';
 import { GiftBox } from './GiftBox';
 import { Guestbook } from './Guestbook';
 import { Hero } from './Hero';
-import { LoveStory } from './LoveStory';
 import { PhotoUpload } from './PhotoUpload';
 import { Reveal } from './Reveal';
 import { RsvpForm } from './RsvpForm';
+import { Story } from './Story';
 import { WishWall } from './WishWall';
-import { Container, Section, SectionTitle } from './common';
-import { CloudMotif, PatternBackdrop, SongHy } from './ornaments';
+import {
+  BACKDROPS,
+  Backdrop,
+  Container,
+  Marquee,
+  Section,
+  SectionTitle,
+} from './common';
+import { SongHy } from './ornaments';
 
 export async function WeddingPage({
   invitation,
@@ -67,17 +74,12 @@ export async function WeddingPage({
   );
   const lunarDate = formatLunarDate(start);
 
+  const { day, month, year } = dateParts(start.toISOString());
+  const couple = `${info.groomName} & ${info.brideName}`;
+
   return (
     <div data-theme="invite" className="min-h-dvh bg-background">
       <main className="relative w-full overflow-x-clip">
-        <LoveCursor
-          colors={[
-            'var(--primary)',
-            'color-mix(in oklch, var(--primary), white 25%)',
-            'var(--gold)',
-            'var(--gold-light)',
-          ]}
-        />
         <SoundToggle src="/music/canon-in-d.mp3" />
         <Hero
           groomName={info.groomName}
@@ -86,84 +88,81 @@ export async function WeddingPage({
           lunarDate={lunarDate}
           photo={photos[0]?.url}
           recipient={invitation?.name}
-        >
-          <Countdown target={start.toISOString()} />
-        </Hero>
+        />
 
-        <Section id="thiep-moi" alt>
-          <Reveal>
-            <Announcement
-              groomName={info.groomName}
-              brideName={info.brideName}
-              groomParents={info.groomParents}
-              brideParents={info.brideParents}
-              ceremonyAt={start.toISOString()}
-              venueName={ceremony?.venueName}
-              lunarDate={lunarDate}
-              guestName={invitation?.name}
-            />
-          </Reveal>
-        </Section>
+        <Marquee
+          items={[couple, `${day} . ${month} . ${year}`, 'Save the date']}
+          className={`bg-accent py-4 font-serif text-2xl text-accent-foreground
+            italic`}
+        />
 
-        {events.length > 0 && (
-          <Section>
-            <Reveal>
-              <SectionTitle script="Hôn lễ" title="Thời gian & địa điểm" />
-              <ol className="mx-auto grid max-w-5xl gap-6 md:grid-cols-2">
-                {events.map((e) => (
-                  <li key={e.id}>
-                    <EventCard event={e} />
-                  </li>
-                ))}
-              </ol>
-            </Reveal>
+        {start.getTime() > Date.now() && (
+          <Section id="dem-nguoc" photo={BACKDROPS.countdown}>
+            <SectionTitle script="Đếm ngược" title="Tới ngày chung đôi" />
+            <Countdown target={start.toISOString()} />
           </Section>
         )}
 
-        {invitation && invitation.events.length > 0 && (
-          <Section id="rsvp" alt>
-            <Reveal>
-              <SectionTitle script="Xác nhận tham dự" title="Bạn sẽ đến chứ?" />
-              <RsvpForm invitation={invitation} />
-            </Reveal>
+        <Section id="thiep-moi" photo={BACKDROPS.invitation}>
+          <SectionTitle script="Báo hỷ" title="Thiệp mời" />
+          <Announcement
+            groomName={info.groomName}
+            brideName={info.brideName}
+            groomParents={info.groomParents}
+            brideParents={info.brideParents}
+            ceremonyAt={start.toISOString()}
+            venueName={ceremony?.venueName}
+            lunarDate={lunarDate}
+            guestName={invitation?.name}
+          />
+        </Section>
+
+        <Story intro={info.story} />
+
+        {events.length > 0 && (
+          <Section id="lich-trinh" photo={BACKDROPS.events}>
+            <SectionTitle script="Hôn lễ" title="Thời gian & địa điểm" />
+            <ol className="mx-auto grid max-w-5xl gap-6 md:grid-cols-2">
+              {events.map((e, i) => (
+                <li key={e.id}>
+                  <Reveal delay={(i % 2) * 0.12} className="h-full">
+                    <EventCard event={e} />
+                  </Reveal>
+                </li>
+              ))}
+            </ol>
           </Section>
         )}
 
         {photos.length > 0 && (
-          <Section>
+          <Section photo={BACKDROPS.album}>
             <SectionTitle script="Album" title="Khoảnh khắc của chúng mình" />
             <Gallery photos={photos} />
           </Section>
         )}
 
-        {invitation && (
-          <Section alt>
+        {invitation && invitation.events.length > 0 && (
+          <Section id="rsvp" photo={BACKDROPS.rsvp}>
+            <SectionTitle script="Xác nhận tham dự" title="Bạn sẽ đến chứ?" />
             <Reveal>
-              <SectionTitle script="Chia sẻ" title="Gửi ảnh của bạn" />
+              <RsvpForm invitation={invitation} />
+            </Reveal>
+          </Section>
+        )}
+
+        {invitation && (
+          <Section photo={BACKDROPS.upload}>
+            <SectionTitle script="Chia sẻ" title="Gửi ảnh của bạn" />
+            <Reveal>
               <PhotoUpload invitationCode={invitation.code} />
             </Reveal>
           </Section>
         )}
 
-        <Section>
-          <Reveal>
-            <SectionTitle script="Sổ lưu bút" title="Gửi lời chúc" />
-            <Guestbook
-              invitationCode={invitation?.code}
-              defaultName={invitation?.name}
-            />
-          </Reveal>
-        </Section>
-
-        <Section id="loi-chuc" alt>
-          <SectionTitle script="Yêu thương" title="Lời chúc từ mọi người" />
-          <WishWall initial={guestbook ?? []} />
-        </Section>
-
         {wedding.giftChannels.length > 0 && (
-          <Section alt>
+          <Section photo={BACKDROPS.gift}>
+            <SectionTitle script="Mừng cưới" title="Hộp mừng cưới" />
             <Reveal>
-              <SectionTitle script="Mừng cưới" title="Hộp mừng cưới" />
               <GiftBox
                 channels={wedding.giftChannels}
                 defaultSide={invitation?.side}
@@ -174,42 +173,51 @@ export async function WeddingPage({
           </Section>
         )}
 
-        <Section>
+        <Section id="loi-chuc" photo={BACKDROPS.wishes}>
           <SectionTitle
-            script="Chuyện tình yêu"
-            title="Hành trình của chúng mình"
+            script="Sổ lưu bút"
+            title="Lời chúc gửi đôi uyên ương"
           />
-          {info.story && (
-            <blockquote
-              className={`mx-auto max-w-2xl text-center font-serif text-xl
-              leading-relaxed whitespace-pre-line text-foreground/85 italic`}
-            >
-              {info.story}
-            </blockquote>
-          )}
-          <LoveStory groomName={info.groomName} brideName={info.brideName} />
+          <div
+            className={`grid gap-14 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]
+              lg:gap-12`}
+          >
+            <div className="lg:sticky lg:top-8 lg:self-start">
+              <Reveal>
+                <Guestbook
+                  invitationCode={invitation?.code}
+                  defaultName={invitation?.name}
+                />
+              </Reveal>
+            </div>
+            <WishWall initial={guestbook ?? []} />
+          </div>
         </Section>
 
         <footer
-          className={`relative isolate overflow-hidden bg-primary px-4 pt-20
-            pb-24 text-center text-primary-foreground`}
+          className={`relative isolate overflow-hidden bg-foreground pt-24 pb-12
+            text-background`}
         >
-          <PatternBackdrop className="opacity-[0.12]" />
-          <SongHy className="text-6xl text-gold-light" />
-          <p className="mt-6 font-serif text-2xl">Hân hạnh được đón tiếp</p>
-          <CloudMotif className="mx-auto mt-6 text-gold-light/70" />
-          <p
-            className={`mt-6 font-serif text-4xl font-light text-gold-light
-              italic`}
-          >
-            {info.groomName} &amp; {info.brideName}
+          <Backdrop photo={BACKDROPS.footer} dark />
+          <p className="text-center font-serif text-2xl text-gold-light italic">
+            Hân hạnh được đón tiếp
           </p>
-          <p
-            className={`mt-3 text-xs font-medium tracking-[0.3em]
-              text-primary-foreground/80 uppercase`}
-          >
-            {lunarDate}
-          </p>
+          <Marquee
+            items={[couple]}
+            className={`mt-8 font-serif text-[clamp(4rem,13vw,10rem)]
+              leading-tight font-light`}
+          />
+          <Container>
+            <div
+              className={`mt-10 flex flex-col items-center gap-1 text-center
+                text-sm text-background/70`}
+            >
+              <span className="font-serif text-2xl text-background tabular-nums">
+                {day} . {month} . {year}
+              </span>
+              <span className="capitalize">{lunarDate}</span>
+            </div>
+          </Container>
         </footer>
       </main>
     </div>

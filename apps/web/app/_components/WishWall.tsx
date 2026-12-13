@@ -3,12 +3,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 
-import { HeartIcon, QuoteIcon, XIcon } from 'lucide-react';
+import { HeartIcon, XIcon } from 'lucide-react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 
 import type { PublicGuestbookEntry } from '@repo/types';
 import { Button } from '@repo/ui/components/button';
-import { Card, CardContent } from '@repo/ui/components/card';
 
 import { PUBLIC_API_URL } from '../_lib/api';
 
@@ -51,12 +50,15 @@ export function WishWall({ initial }: { initial: PublicGuestbookEntry[] }) {
   return (
     <>
       {wishes.length === 0 ? (
-        <p className="text-center text-muted-foreground">
+        <p
+          className={`rounded-3xl bg-card/70 p-6 text-muted-foreground
+            backdrop-blur-xl`}
+        >
           Chưa có lời chúc nào — hãy là người đầu tiên nhé!
         </p>
       ) : (
         <>
-          <ul className="columns-1 gap-4 sm:columns-2 lg:columns-3">
+          <ul className="columns-1 gap-5 sm:columns-2">
             <AnimatePresence initial={false}>
               {wishes.slice(0, limit).map((w) => (
                 <motion.li
@@ -65,7 +67,7 @@ export function WishWall({ initial }: { initial: PublicGuestbookEntry[] }) {
                   initial={reduce ? false : { opacity: 0, scale: 0.96 }}
                   animate={{ opacity: 1, scale: 1 }}
                   transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-                  className="mb-4 break-inside-avoid"
+                  className="mb-5 break-inside-avoid"
                 >
                   <WishCard wish={w} />
                 </motion.li>
@@ -73,7 +75,7 @@ export function WishWall({ initial }: { initial: PublicGuestbookEntry[] }) {
             </AnimatePresence>
           </ul>
           {wishes.length > limit && (
-            <div className="mt-6 text-center">
+            <div className="mt-2">
               <Button
                 variant="outline"
                 onClick={() => setLimit((n) => n + PAGE)}
@@ -91,17 +93,43 @@ export function WishWall({ initial }: { initial: PublicGuestbookEntry[] }) {
 
 function WishCard({ wish }: { wish: Wish }) {
   return (
-    <Card className="transition-shadow hover:shadow-lift">
-      <CardContent className="flex flex-col gap-3">
-        <QuoteIcon aria-hidden className="size-5 text-gold" />
-        <p className="leading-relaxed whitespace-pre-line text-foreground/90">
-          {wish.message}
-        </p>
-        <p className="font-serif text-base font-medium text-rose-deep">
-          — {wish.authorName}
-        </p>
-      </CardContent>
-    </Card>
+    <figure
+      className={`rounded-[2rem] border border-white/60 bg-card/70 p-6
+        backdrop-blur-xl sm:p-7`}
+    >
+      {/* check-in photo, as a slightly tilted polaroid */}
+      {wish.photoUrl && (
+        // eslint-disable-next-line @next/next/no-img-element -- signed upload URL
+        <img
+          src={wish.photoUrl}
+          alt={`Ảnh check-in của ${wish.authorName}`}
+          loading="lazy"
+          decoding="async"
+          width={540}
+          height={540}
+          className={`mb-5 aspect-square w-full -rotate-1 rounded-2xl border-8
+          border-white object-cover shadow-soft`}
+        />
+      )}
+      {wish.message && (
+        <blockquote
+          className={
+            'font-serif text-xl leading-snug whitespace-pre-line italic'
+          }
+        >
+          “{wish.message}”
+        </blockquote>
+      )}
+      <figcaption
+        className={
+          wish.message
+            ? 'mt-4 text-sm font-medium text-gold'
+            : 'text-sm font-medium text-gold'
+        }
+      >
+        — {wish.authorName}
+      </figcaption>
+    </figure>
   );
 }
 
@@ -177,9 +205,9 @@ function WishToast({
             onMouseLeave={() => setPaused(false)}
             onFocus={() => setPaused(true)}
             onBlur={() => setPaused(false)}
-            className={`pointer-events-auto relative w-full max-w-sm rounded-xl
-            border border-gold/40 bg-card/95 p-4 pr-11 shadow-lift
-            backdrop-blur-sm`}
+            className={`pointer-events-auto relative w-full max-w-sm rounded-3xl
+            bg-foreground/90 p-4 pr-11 text-background shadow-lift
+            backdrop-blur-xl`}
           >
             <a
               href="#loi-chuc"
@@ -192,24 +220,24 @@ function WishToast({
               <span
                 aria-hidden
                 className={`grid size-9 shrink-0 place-items-center rounded-full
-                bg-primary text-primary-foreground`}
+                bg-gold text-white`}
               >
                 <HeartIcon className="size-4 fill-current" />
               </span>
               <span className="min-w-0">
                 <span
-                  className={'block text-xs font-medium text-muted-foreground'}
+                  className={'block text-xs font-medium text-background/70'}
                 >
                   {current.live ? 'Lời chúc mới' : 'Lời chúc'} từ{' '}
-                  <span className="font-semibold text-rose-deep">
+                  <span className="font-semibold text-background">
                     {current.authorName}
                   </span>
                 </span>
                 <span
                   className={`mt-1 line-clamp-3 block text-sm leading-relaxed
-                  text-foreground/90`}
+                  text-background/90`}
                 >
-                  {current.message}
+                  {current.message || 'đã check-in cùng một tấm ảnh'}
                 </span>
               </span>
             </a>
@@ -222,8 +250,8 @@ function WishToast({
                 setPaused(false);
                 setCurrent(null);
               }}
-              className={`absolute top-1.5 right-1.5 size-9
-              text-muted-foreground`}
+              className={`absolute top-1.5 right-1.5 size-9 text-background/70
+              hover:bg-background/10 hover:text-background`}
             >
               <XIcon aria-hidden />
             </Button>

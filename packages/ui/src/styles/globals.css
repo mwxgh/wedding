@@ -61,28 +61,31 @@
    Keyed on :root so portalled dialogs and toasts pick it up too; active while
    an element with data-theme="invite" is mounted (the guest pages). */
 :root:has([data-theme='invite']) {
-  --background: #f4ece2;
-  --foreground: #3a1218;
-  --card: #fbf6ef;
-  --card-foreground: #3a1218;
-  --popover: #fbf6ef;
-  --popover-foreground: #3a1218;
-  --primary: #6b1622;
-  --primary-foreground: #fbf3e8;
-  --secondary: #f1e3d6;
-  --secondary-foreground: #5a1019;
-  --muted: #eee3d6;
-  --muted-foreground: #6a4e46;
-  --accent: #f3e4c9;
-  --accent-foreground: #6b4a14;
+  /* soft romantic: warm ivory, plum-brown ink, one dusty-rose accent.
+     rose-deep/gold keep their names so every component follows along;
+     text pairs >= 4.5:1, field borders >= 3:1. */
+  --radius: 1.25rem;
+  --background: #f8f3ee;
+  --foreground: #3a2c2e;
+  --card: #fffaf6;
+  --card-foreground: #3a2c2e;
+  --popover: #fffaf6;
+  --popover-foreground: #3a2c2e;
+  --primary: #9b4f5f;
+  --primary-foreground: #fff8f5;
+  --secondary: #f1e4e1;
+  --secondary-foreground: #5c3a41;
+  --muted: #f1e8e2;
+  --muted-foreground: #74605f;
+  --accent: #f6e3e3;
+  --accent-foreground: #7d3b4a;
   --destructive: #b3261e;
-  --border: #e2d2c0;
-  /* field borders need >= 3:1 against card/background (WCAG 1.4.11) */
-  --input: #958069;
-  --ring: #6b1622;
-  --rose-deep: #4f0d16;
-  --gold: #a27532;
-  --gold-light: #ead09a;
+  --border: #e9dcd5;
+  --input: #9a827c;
+  --ring: #b9707f;
+  --rose-deep: #3a2c2e;
+  --gold: #a3566a;
+  --gold-light: #f3c9d1;
 }
 
 /* Admin theme: graphite neutrals with a breath of ivory, one sage accent from the
@@ -170,14 +173,14 @@
 
 /* Admin type: Geist for the interface (Vietnamese subset), Geist Mono for figures.
    On body so dialogs portalled out of the shell use it too. */
-body:has([data-theme='admin']) {
-  --font-be-vietnam: var(--font-geist);
-  --font-playfair: var(--font-geist);
-}
-
 /* Thin high-contrast serif for the invitation (falls back to Playfair) */
 [data-theme='invite'] {
   --font-playfair: var(--font-cormorant);
+}
+
+body:has([data-theme='admin']) {
+  --font-be-vietnam: var(--font-geist);
+  --font-playfair: var(--font-geist);
 }
 
 @theme inline {
@@ -233,6 +236,7 @@ body:has([data-theme='admin']) {
   --shadow-soft:
     0 1px 2px rgb(30 42 36 / 0.04), 0 8px 24px -8px rgb(30 42 36 / 0.1);
   --animate-float-up: float-up 16s linear infinite;
+  --animate-marquee: marquee 38s linear infinite;
   --shadow-lift:
     0 2px 4px rgb(30 42 36 / 0.04), 0 20px 40px -12px rgb(30 42 36 / 0.18);
 }
@@ -261,6 +265,26 @@ body:has([data-theme='admin']) {
 }
 
 /* Hearts drifting up the invitation backdrop */
+@keyframes scroll-cue {
+  0% {
+    transform: translateY(0);
+    opacity: 0;
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(1rem);
+    opacity: 0;
+  }
+}
+
+@keyframes marquee {
+  to {
+    transform: translateX(-100%);
+  }
+}
+
 @keyframes float-up {
   0% {
     transform: translate3d(0, 0, 0) rotate(0deg);

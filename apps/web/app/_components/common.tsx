@@ -1,5 +1,6 @@
 import {
   type ComponentProps,
+  Fragment,
   type ReactElement,
   type ReactNode,
   cloneElement,
@@ -12,7 +13,7 @@ import { Badge } from '@repo/ui/components/badge';
 import { Field, FieldLabel } from '@repo/ui/components/field';
 import { cn } from '@repo/ui/lib/utils';
 
-import { OrnamentDivider } from './ornaments';
+import { RevealWords } from './Reveal';
 
 export function Container({ className, ...props }: ComponentProps<'div'>) {
   return (
@@ -23,25 +24,79 @@ export function Container({ className, ...props }: ComponentProps<'div'>) {
   );
 }
 
+/** Unsplash photo URL at a given width. */
+export const unsplash = (id: string, w = 900) =>
+  `https://images.unsplash.com/photo-${id}?w=${w}&q=60&auto=format&fit=crop`;
+
+/** Stock photos behind each section, blurred into a soft wash. */
+export const BACKDROPS = {
+  hero: '1583939003579-730e3918a45a',
+  countdown: '1525258946800-98cfd641d0de',
+  invitation: '1515934751635-c81c6bc9a2d8',
+  story: '1519741497674-611481863552',
+  events: '1469371670807-013ccf25f16a',
+  album: '1460978812857-470ed1c77af0',
+  rsvp: '1522673607200-164d1b6ce486',
+  upload: '1465495976277-4387d4b0b4c6',
+  gift: '1606800052052-a08af7148866',
+  wishes: '1529636798458-92182e662485',
+  footer: '1520854221256-17451cc331bf',
+};
+
+/**
+ * A softly blurred photo behind its (relative, isolated) parent, washed with the page
+ * colour and fading into it at the top and bottom so sections blend together.
+ */
+export function Backdrop({ photo, dark }: { photo: string; dark?: boolean }) {
+  return (
+    <div
+      aria-hidden
+      className="pointer-events-none absolute inset-0 -z-10 overflow-hidden"
+    >
+      {/* eslint-disable-next-line @next/next/no-img-element -- decorative stock photo */}
+      <img
+        src={unsplash(photo, 1400)}
+        alt=""
+        loading="lazy"
+        decoding="async"
+        className="size-full scale-105 object-cover blur-[2px]"
+      />
+      <div
+        className={cn(
+          'absolute inset-0 bg-gradient-to-b',
+          dark
+            ? 'from-foreground/90 via-foreground/55 to-foreground/90'
+            : 'from-background/90 via-background/40 to-background/90',
+        )}
+      />
+    </div>
+  );
+}
+
 export function Section({
-  alt,
   id,
+  photo,
+  dark,
+  className,
   children,
 }: {
-  alt?: boolean;
   id?: string;
+  /** Unsplash photo id for the blurred backdrop. */
+  photo?: string;
+  dark?: boolean;
+  className?: string;
   children: ReactNode;
 }) {
   return (
     <section
       id={id}
       className={cn(
-        'relative scroll-mt-16 py-16 sm:py-24',
-        alt &&
-          `border-y border-border/60 bg-gradient-to-b from-muted/70 via-muted/40
-          to-background`,
+        'relative isolate scroll-mt-4 py-20 sm:py-28',
+        dark && 'bg-foreground text-background',
+        className,
       )}
     >
+      {photo && <Backdrop photo={photo} dark={dark} />}
       <Container>{children}</Container>
     </section>
   );
@@ -50,25 +105,72 @@ export function Section({
 export function SectionTitle({
   script,
   title,
+  dark,
 }: {
   /** Small italic lead-in above the title. */
   script: string;
   title: string;
+  /** On a dark band: lighter accents keep their contrast. */
+  dark?: boolean;
 }) {
   return (
-    <div className="mb-10 flex flex-col items-center text-center sm:mb-14">
+    <div className="mb-12 flex flex-col items-center text-center sm:mb-16">
       <span
-        className={'font-serif text-lg text-muted-foreground italic sm:text-xl'}
+        className={cn(
+          'font-serif text-xl italic sm:text-2xl',
+          dark ? 'text-gold-light' : 'text-gold',
+        )}
       >
         {script}
       </span>
       <h2
-        className={`mt-1 font-serif text-xl font-semibold tracking-[0.18em]
-          text-rose-deep uppercase sm:text-2xl`}
+        className={`mt-2 max-w-4xl font-serif text-5xl leading-[1.05] font-light
+          tracking-tight text-balance sm:text-6xl lg:text-7xl`}
       >
-        {title}
+        <RevealWords text={title} />
       </h2>
-      <OrnamentDivider className="mt-4" />
+      <span
+        aria-hidden
+        className={cn(
+          'mt-6 h-px w-16',
+          dark ? 'bg-gold-light/50' : 'bg-gold/50',
+        )}
+      />
+    </div>
+  );
+}
+
+/** Endless horizontal ticker; pure CSS, paused under reduced motion. */
+export function Marquee({
+  items,
+  className,
+}: {
+  items: string[];
+  className?: string;
+}) {
+  // repeated so one row is wider than any screen; the copy makes it seamless
+  const row = (key: string) => (
+    <div
+      key={key}
+      aria-hidden
+      className={`flex shrink-0 animate-marquee items-center gap-[0.5em]
+        pr-[0.5em] motion-reduce:animate-none`}
+    >
+      {Array.from({ length: 6 }, () => items)
+        .flat()
+        .map((t, i) => (
+          <Fragment key={i}>
+            <span>{t}</span>
+            <span className="size-[0.18em] rounded-full bg-current" />
+          </Fragment>
+        ))}
+    </div>
+  );
+  return (
+    <div className={cn('flex overflow-hidden whitespace-nowrap', className)}>
+      <span className="sr-only">{items.join(' · ')}</span>
+      {row('a')}
+      {row('b')}
     </div>
   );
 }

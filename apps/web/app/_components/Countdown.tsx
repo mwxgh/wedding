@@ -20,9 +20,9 @@ export function Countdown({ target }: { target: string }) {
     return () => clearInterval(id);
   }, []);
 
-  // same-size placeholder until mounted, so the hero does not jump
+  // same-size placeholder until mounted, so the page does not jump
   if (now === null) {
-    return <div aria-hidden className="mt-10 h-[78px] sm:h-[86px]" />;
+    return <div aria-hidden className="h-[124px] sm:h-[152px]" />;
   }
   let diff = Math.max(0, new Date(target).getTime() - now);
   if (diff === 0) return null;
@@ -34,7 +34,7 @@ export function Countdown({ target }: { target: string }) {
   const minutes = Math.floor((diff % 3_600_000) / 60_000);
 
   return (
-    <div className="mt-10 flex justify-center gap-2.5 sm:gap-4">
+    <div className="mx-auto grid max-w-3xl grid-cols-4 gap-2 sm:gap-4">
       <p className="sr-only">
         Còn {days} ngày {hours} giờ {minutes} phút đến ngày cưới
       </p>
@@ -45,26 +45,22 @@ export function Countdown({ target }: { target: string }) {
           <div
             key={label}
             aria-hidden
-            className={`flex min-w-16 flex-col items-center gap-1 rounded-2xl
-            border border-border/70 bg-card/80 px-2 py-3 shadow-soft
-            backdrop-blur-md sm:min-w-20 sm:py-4`}
+            className={`flex flex-col items-center gap-2 rounded-3xl border
+            border-white/60 bg-card/70 px-1 py-5 backdrop-blur-xl sm:py-7`}
           >
             <Counter
               value={value}
               places={value >= 100 ? [100, 10, 1] : [10, 1]}
-              fontSize={32}
+              fontSize={44}
               gap={2}
               horizontalPadding={4}
-              textColor="var(--rose-deep)"
-              fontWeight={500}
-              gradientFrom="var(--card)"
+              textColor="var(--foreground)"
+              fontWeight={300}
+              gradientFrom="transparent"
               gradientHeight={8}
               counterStyle={{ fontFamily: 'var(--font-playfair), serif' }}
             />
-            <span
-              className={`text-xs font-medium tracking-[0.15em]
-              text-muted-foreground uppercase`}
-            >
+            <span className="font-serif text-base text-gold italic sm:text-lg">
               {label}
             </span>
           </div>

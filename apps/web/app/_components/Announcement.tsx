@@ -1,10 +1,10 @@
 import { dateParts, formatTime } from '../_lib/format';
-import { FlowerSprig, SongHy } from './ornaments';
+import { Reveal, RevealWords } from './Reveal';
 
 /**
- * The formal "báo hỷ" card on deep burgundy: both families, the announcement
- * line, the couple, where and when the ceremony is held (solar + lunar date)
- * and, on personal pages, the guest's invitation.
+ * The formal "báo hỷ" as a soft frosted card: the families, the announcement
+ * line, the couple, when and where; on personal pages the guest's invitation
+ * follows as a rose card.
  */
 export function Announcement({
   groomName,
@@ -31,125 +31,82 @@ export function Announcement({
   const hasFamilies = !!(groomParents || brideParents);
 
   return (
-    <article
-      className={`relative mx-auto max-w-2xl rounded-xl bg-primary px-6 pt-10
-        pb-12 text-center text-primary-foreground
-        shadow-[0_30px_60px_-30px_rgb(60_10_20/0.8)] sm:px-12 sm:pt-14 sm:pb-16`}
-    >
-      {/* fine gold inner frame + sprig breaking the edge */}
-      <div
-        aria-hidden
-        className={`pointer-events-none absolute inset-2.5 rounded-lg border
-          border-gold-light/30`}
-      />
-      <FlowerSprig
-        className={`pointer-events-none absolute -right-6 -bottom-10 h-44 w-32
-          -scale-x-100 text-gold-light/70 sm:-right-10 sm:h-60 sm:w-44`}
-      />
-
-      <div className="relative">
-        <h2
-          className={`font-serif text-lg font-semibold tracking-[0.2em]
-            uppercase`}
+    <article className="mx-auto max-w-4xl">
+      <Reveal>
+        <div
+          className={`rounded-[2.5rem] border border-white/60 bg-card/70 px-6
+            py-12 text-center shadow-[0_30px_80px_-40px_rgb(58_44_46/0.45)]
+            backdrop-blur-xl sm:px-14 sm:py-16`}
         >
-          Thông tin lễ cưới
-        </h2>
+          {hasFamilies && (
+            <div className="grid grid-cols-2 gap-6 sm:gap-12">
+              <Family label="Nhà trai" parents={groomParents} />
+              <Family label="Nhà gái" parents={brideParents} />
+            </div>
+          )}
 
-        {hasFamilies && (
-          <div
-            className={`mt-6 grid grid-cols-[1fr_auto_1fr] gap-4 text-sm sm:mt-8
-            sm:gap-8`}
-          >
-            <Family label="Nhà trai" parents={groomParents} />
-            <span aria-hidden className="w-px bg-gold-light/40" />
-            <Family label="Nhà gái" parents={brideParents} />
-          </div>
-        )}
-
-        <p
-          className={`mx-auto mt-8 max-w-xs font-serif text-base leading-snug
-            tracking-wide uppercase`}
-        >
-          Trân trọng báo tin
-          <br />
-          lễ thành hôn của con chúng tôi
-        </p>
-
-        <Person role="Chú rể" name={groomName} />
-        <span
-          aria-hidden
-          className="mt-3 block font-serif text-3xl text-gold-light italic"
-        >
-          &amp;
-        </span>
-        <Person role="Cô dâu" name={brideName} />
-
-        {venueName && (
-          <p
-            className={`mx-auto mt-8 max-w-xs font-serif text-base tracking-wide
-            uppercase`}
-          >
-            Lễ thành hôn được cử hành tại
-            <span className="mt-1 block text-lg normal-case">{venueName}</span>
+          <p className="mt-10 font-serif text-2xl text-muted-foreground italic">
+            Trân trọng báo tin lễ thành hôn của con chúng tôi
           </p>
-        )}
 
-        {/* time | weekday, then day | month · year */}
-        <div className="mt-6 flex flex-col items-center gap-3 font-serif">
-          <p
-            className={`flex items-center gap-4 text-xs tracking-[0.25em]
-              uppercase`}
+          <Person role="Chú rể" name={groomName} />
+          <span
+            aria-hidden
+            className="my-1 block font-serif text-5xl text-gold italic"
           >
-            <span>Vào lúc {formatTime(ceremonyAt)}</span>
-            <span aria-hidden className="h-3 w-px bg-gold-light/50" />
-            <span>{weekday}</span>
-          </p>
-          <p className="flex items-center gap-4">
-            <span
-              className={`text-5xl leading-none font-light tabular-nums
-                sm:text-6xl`}
-            >
-              {day}
-            </span>
-            <span aria-hidden className="h-10 w-px bg-gold-light/50" />
-            <span
-              className={`text-left text-sm leading-tight tracking-[0.15em]
-                uppercase`}
-            >
-              Tháng {month}
-              <span className="block tabular-nums">{year}</span>
-            </span>
-          </p>
-          <p className="text-sm tracking-wide text-primary-foreground/80 italic">
-            (Tức {lunarDate})
+            &amp;
+          </span>
+          <Person role="Cô dâu" name={brideName} />
+
+          <dl className="mx-auto mt-12 grid max-w-xl grid-cols-2 gap-4">
+            <Info label="Vào lúc">
+              <span className="font-serif text-4xl font-light tabular-nums">
+                {formatTime(ceremonyAt)}
+              </span>
+              <span className="block text-sm capitalize">{weekday}</span>
+            </Info>
+            <Info label="Ngày">
+              <span className="font-serif text-4xl font-light tabular-nums">
+                {day}.{month}
+              </span>
+              <span className="block text-sm tabular-nums">{year}</span>
+            </Info>
+            {venueName && (
+              <Info label="Tại" className="col-span-2">
+                <span className="font-serif text-2xl leading-tight">
+                  {venueName}
+                </span>
+              </Info>
+            )}
+          </dl>
+          <p className="mt-6 font-serif text-lg text-muted-foreground italic">
+            Tức {lunarDate}
           </p>
         </div>
+      </Reveal>
 
-        {guestName && (
+      {guestName && (
+        <Reveal delay={0.15}>
           <div
-            className={`mx-auto mt-10 max-w-xs rounded-lg border
-            border-gold-light/35 px-5 py-6`}
+            className={`mt-6 rounded-[2.5rem] bg-primary px-6 py-12 text-center
+            text-primary-foreground
+            shadow-[0_30px_80px_-40px_rgb(155_79_95/0.7)] sm:px-14`}
           >
-            <p className={'text-xs tracking-[0.3em] text-gold-light uppercase'}>
+            <p className="font-serif text-xl text-gold-light italic">
               Trân trọng kính mời
             </p>
             <p
-              className={`mt-2 font-serif text-3xl leading-tight font-light
-              sm:text-4xl`}
+              className={`mt-2 font-serif text-5xl leading-tight font-light
+              sm:text-6xl`}
             >
-              {guestName}
+              <RevealWords text={guestName} />
             </p>
-            <p
-              className={`mt-2 font-serif text-base text-primary-foreground/85
-              italic`}
-            >
+            <p className="mt-3 text-primary-foreground/85">
               tới dự bữa tiệc chung vui cùng gia đình chúng tôi
             </p>
           </div>
-        )}
-
-        <SongHy className="mt-10 inline-block text-2xl text-gold-light/80" />
-      </div>
+        </Reveal>
+      )}
     </article>
   );
 }
@@ -162,12 +119,10 @@ function Family({
   parents?: string | null;
 }) {
   return (
-    <div className="flex flex-col items-center gap-1.5">
-      <span className="text-xs tracking-[0.25em] text-gold-light uppercase">
-        {label}
-      </span>
+    <div>
+      <span className="font-serif text-lg text-gold italic">{label}</span>
       {/* "Ông X & Bà Y" reads as two lines, as on printed invitations */}
-      <p className="font-serif text-base leading-snug font-medium sm:text-lg">
+      <p className="mt-1 leading-snug font-medium">
         {(parents ?? '—').split(/\s*&\s*/).map((line) => (
           <span key={line} className="block">
             {line}
@@ -181,14 +136,29 @@ function Family({
 function Person({ role, name }: { role: string; name: string }) {
   return (
     <div className="mt-6 flex flex-col items-center">
-      <span className="font-serif text-4xl leading-tight font-light sm:text-5xl">
-        {name}
+      <span className="font-serif text-6xl leading-none font-light sm:text-7xl">
+        <RevealWords text={name} />
       </span>
-      <span
-        className={'mt-1 text-xs tracking-[0.3em] text-gold-light uppercase'}
-      >
-        {role}
-      </span>
+      <span className="mt-2 font-serif text-lg text-gold italic">{role}</span>
+    </div>
+  );
+}
+
+function Info({
+  label,
+  className,
+  children,
+}: {
+  label: string;
+  className?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <div
+      className={`rounded-3xl bg-background/70 px-4 py-5 ${className ?? ''}`}
+    >
+      <dt className="font-serif text-lg text-gold italic">{label}</dt>
+      <dd className="mt-1">{children}</dd>
     </div>
   );
 }

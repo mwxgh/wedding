@@ -72,7 +72,11 @@ export function RsvpForm({ invitation }: { invitation: PublicInvitation }) {
   }
 
   return (
-    <Card className="mx-auto max-w-2xl">
+    <Card
+      className={`mx-auto max-w-2xl rounded-[2rem] border border-white/60
+        bg-card/75 py-8 shadow-[0_30px_80px_-40px_rgb(58_44_46/0.45)]
+        backdrop-blur-xl`}
+    >
       <CardContent className="sm:px-8 sm:py-2">
         <form onSubmit={submit} className="flex flex-col gap-5">
           {!state.ok && answered && (
@@ -107,7 +111,7 @@ export function RsvpForm({ invitation }: { invitation: PublicInvitation }) {
                         size="lg"
                         aria-pressed={r.status === c}
                         variant={r.status === c ? 'default' : 'outline'}
-                        className="rounded-full px-5 max-sm:h-11 max-sm:px-2"
+                        className="px-5 max-sm:h-11 max-sm:px-2"
                         onClick={() => update(i, { status: c })}
                       >
                         {RSVP_LABEL[c]}

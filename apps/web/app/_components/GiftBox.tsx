@@ -49,13 +49,13 @@ const shortVnd = (n: number) =>
 
 // QR modules: the invite theme's --foreground (an SVG fill attribute and the
 // saved PNG cannot resolve CSS variables)
-const QR_INK = '#3a1218';
+const QR_INK = '#121110';
 
 // heart in the middle of the QR, cut out so the code stays scannable
 const HEART =
   'data:image/svg+xml;utf8,' +
   encodeURIComponent(
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#fff"/><path fill="#6b1622" d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>`,
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#fff"/><path fill="#c8361c" d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>`,
   );
 
 type Step =
@@ -197,8 +197,8 @@ export function GiftBox({
 
   return (
     <div
-      className={`relative mx-auto max-w-3xl overflow-hidden rounded-3xl bg-card
-        shadow-lift ring-1 ring-foreground/[0.06]`}
+      className={`relative mx-auto max-w-3xl overflow-hidden rounded-[2rem]
+        border border-white/60 bg-card/80 shadow-lift backdrop-blur-xl`}
     >
       {/* soft wash behind the content */}
       <div
