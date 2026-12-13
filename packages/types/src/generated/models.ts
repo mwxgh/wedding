@@ -120,6 +120,10 @@ export interface GuestbookEntry {
   authorName: string
   message: string
   status: ModerationStatus
+  /** Check-in photo (storage object key); kept out of the gallery */
+  photoKey: string | null
+  /** Why the AI hid it; cleared once an admin moderates it (= seen) */
+  aiNote: string | null
   createdAt: string
   invitation?: LimitDepth<Invitation, 2> | null
 }

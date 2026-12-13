@@ -2,7 +2,11 @@ import { Injectable, type MessageEvent } from '@nestjs/common';
 
 import { type Observable, Subject, interval, map, merge } from 'rxjs';
 
-import type { PublicGuestbookEntryData } from '../common/responses';
+import type {
+  GuestbookRow,
+  PublicGuestbookEntryData,
+} from '../common/responses';
+import { StorageService } from '../storage/storage.service';
 
 /**
  * In-process fan-out of newly approved guestbook entries to SSE clients.
@@ -13,8 +17,29 @@ import type { PublicGuestbookEntryData } from '../common/responses';
 export class GuestbookFeed {
   private readonly approved = new Subject<PublicGuestbookEntryData>();
 
-  publish(entry: PublicGuestbookEntryData) {
-    this.approved.next(entry);
+  constructor(private readonly storage: StorageService) {}
+
+  /** The public shape of a row: its check-in photo as a signed URL. */
+  async toPublic({
+    photoKey,
+    ...entry
+  }: GuestbookRow): Promise<PublicGuestbookEntryData> {
+    return {
+      ...entry,
+      photoUrl: photoKey ? await this.storage.signedUrl(photoKey) : null,
+    };
+  }
+
+  async publish({
+    id,
+    authorName,
+    message,
+    createdAt,
+    photoKey,
+  }: GuestbookRow) {
+    this.approved.next(
+      await this.toPublic({ id, authorName, message, createdAt, photoKey }),
+    );
   }
 
   /** `wish` events, plus a `ping` every 25 s so proxies keep the stream open. */

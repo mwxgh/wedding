@@ -6,7 +6,12 @@ import {
   StringField,
   UuidField,
 } from '@repo/nest-common';
-import type { GuestbookRequest, RsvpItemInput, RsvpRequest } from '@repo/types';
+import type {
+  CheckinRequest,
+  GuestbookRequest,
+  RsvpItemInput,
+  RsvpRequest,
+} from '@repo/types';
 
 export class RsvpItemDto implements RsvpItemInput {
   @UuidField({ version: '7' }) eventId: string;
@@ -24,6 +29,11 @@ export class GuestbookDto implements GuestbookRequest {
   @StringField({ minLength: 1, maxLength: 100 }) authorName: string;
   @StringField({ minLength: 1, maxLength: 2000 }) message: string;
   @StringField({ optional: true }) invitationCode?: string;
+}
+
+export class CheckinDto implements CheckinRequest {
+  @StringField({ minLength: 1, maxLength: 100 }) authorName: string;
+  @StringField({ optional: true, maxLength: 2000 }) message?: string;
 }
 
 export class GuestPhotoDto {

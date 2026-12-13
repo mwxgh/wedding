@@ -81,6 +81,9 @@ services:
       UPLOAD_MAX_MB: 15
       SETTINGS_SECRET: ${SETTINGS_SECRET:?required}
       PAYOS_TTL_MINUTES: 15
+      # AI moderation of check-ins: on when key and model are set in .env.prod
+      ARK_API_KEY: ${ARK_API_KEY:-}
+      ARK_MODEL: ${ARK_MODEL:-}
       NODE_OPTIONS: --max-old-space-size=256
     extra_hosts:
       - s3.${DOMAIN}:host-gateway

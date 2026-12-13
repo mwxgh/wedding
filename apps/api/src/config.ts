@@ -43,4 +43,13 @@ export const config = {
     ttlMinutes: Number(process.env.PAYOS_TTL_MINUTES ?? 15),
   },
   uploadMaxBytes: Number(process.env.UPLOAD_MAX_MB ?? 15) * 1024 * 1024,
+  /** AI moderation of check-ins (BytePlus ModelArk, OpenAI-compatible): on when key and model are set */
+  ark: {
+    apiKey: process.env.ARK_API_KEY ?? '',
+    model: process.env.ARK_MODEL ?? '',
+    baseUrl: (
+      process.env.ARK_BASE_URL ??
+      'https://ark.ap-southeast.bytepluses.com/api/v3'
+    ).replace(/\/$/, ''),
+  },
 };

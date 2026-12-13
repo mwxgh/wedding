@@ -46,6 +46,12 @@ export interface GuestbookRequest {
   invitationCode?: string;
 }
 
+/** Multipart fields sent along with the check-in photo (`file`). */
+export interface CheckinRequest {
+  authorName: string;
+  message?: string;
+}
+
 export interface WeddingInfoInput {
   brideName: string;
   groomName: string;

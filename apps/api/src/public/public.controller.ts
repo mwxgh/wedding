@@ -1,3 +1,5 @@
+import { randomUUID } from 'node:crypto';
+
 import {
   BadRequestException,
   Body,
@@ -27,10 +29,20 @@ import {
   publicGuestbookSelect,
 } from '../common/responses';
 import { config } from '../config';
+import { ModerationService } from '../moderation/moderation.service';
 import { PayosService } from '../payos/payos.service';
 import { PhotoService } from '../photos/photo.service';
+import { StorageService } from '../storage/storage.service';
 import { GuestbookFeed } from './guestbook-feed.service';
-import { GuestPhotoDto, GuestbookDto, RsvpDto } from './public.dto';
+import { CheckinDto, GuestPhotoDto, GuestbookDto, RsvpDto } from './public.dto';
+
+/** Check-in photos come resized from the camera page; this only stops abuse. */
+const CHECKIN_MAX_BYTES = 8 * 1024 * 1024;
+const CHECKIN_MIME: Record<string, string> = {
+  'image/jpeg': 'jpg',
+  'image/png': 'png',
+  'image/webp': 'webp',
+};
 
 @Controller('public')
 export class PublicController {
@@ -39,6 +51,8 @@ export class PublicController {
     private readonly photos: PhotoService,
     private readonly payos: PayosService,
     private readonly guestbookFeed: GuestbookFeed,
+    private readonly moderation: ModerationService,
+    private readonly storage: StorageService,
   ) {}
 
   @Get('wedding')
@@ -123,13 +137,14 @@ export class PublicController {
   }
 
   @Get('guestbook')
-  guestbook(): Promise<PublicGuestbookEntryData[]> {
-    return this.prisma.guestbookEntry.findMany({
+  async guestbook(): Promise<PublicGuestbookEntryData[]> {
+    const rows = await this.prisma.guestbookEntry.findMany({
       where: { status: ModerationStatus.APPROVED },
       orderBy: { createdAt: 'desc' },
       take: 200,
       select: publicGuestbookSelect,
     });
+    return Promise.all(rows.map((r) => this.guestbookFeed.toPublic(r)));
   }
 
   /** Server-sent events: each entry as soon as an admin approves it */
@@ -153,6 +168,54 @@ export class PublicController {
       },
     });
     return { ok: true, pending: true };
+  }
+
+  /**
+   * Check-in from the QR at the party: a photo, a name and maybe a wish,
+   * open to anyone. The AI decides at once; approved ones go live on the
+   * wall, rejected ones are hidden with the reason for the admin, and when
+   * the AI is off or fails the entry waits for an admin like any wish.
+   */
+  @Post('checkin')
+  @UseInterceptors(
+    FileInterceptor('file', { limits: { fileSize: CHECKIN_MAX_BYTES } }),
+  )
+  async checkin(
+    @UploadedFile() file: Express.Multer.File | undefined,
+    @Body() dto: CheckinDto,
+  ): Promise<OkResponse> {
+    if (!file) throw new BadRequestException('Thiếu ảnh check-in');
+    const ext = CHECKIN_MIME[file.mimetype];
+    if (!ext) throw new BadRequestException('Chỉ hỗ trợ ảnh JPG, PNG, WEBP');
+
+    const photoKey = `checkin/${randomUUID()}.${ext}`;
+    await this.storage.put(photoKey, file.buffer, file.mimetype);
+
+    const authorName = dto.authorName.trim();
+    const message = dto.message?.trim() ?? '';
+    const verdict = await this.moderation.review({
+      authorName,
+      message,
+      image: file,
+    });
+    const entry = await this.prisma.guestbookEntry.create({
+      data: {
+        authorName,
+        message,
+        photoKey,
+        status: !verdict
+          ? ModerationStatus.PENDING
+          : verdict.approve
+            ? ModerationStatus.APPROVED
+            : ModerationStatus.HIDDEN,
+        aiNote:
+          verdict && !verdict.approve ? verdict.reason || 'AI từ chối' : null,
+      },
+    });
+    if (entry.status === ModerationStatus.APPROVED) {
+      await this.guestbookFeed.publish(entry);
+    }
+    return { ok: true, pending: entry.status !== ModerationStatus.APPROVED };
   }
 
   @Get('photos')

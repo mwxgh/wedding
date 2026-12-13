@@ -65,7 +65,10 @@ export interface PublicInvitation {
 export type PublicGuestbookEntry = Pick<
   GuestbookEntry,
   'id' | 'authorName' | 'message' | 'createdAt'
->;
+> & {
+  /** Check-in photo (signed, expires), when the wish came with one. */
+  photoUrl: string | null;
+};
 
 export interface PublicPhoto {
   id: string;
@@ -86,7 +89,10 @@ export type EventJson = Event;
 
 export type AdminGuestbookEntry = With<
   GuestbookEntry,
-  { invitation: Pick<Invitation, 'name' | 'code'> | null }
+  {
+    invitation: Pick<Invitation, 'name' | 'code'> | null;
+    photoUrl: string | null;
+  }
 >;
 
 export type AdminAlbum = With<Album, { _count: { photos: number } }>;
@@ -223,6 +229,8 @@ export interface DashboardData {
   byRelation: { relation: Relation; invitations: number; guests: number }[];
   bySide: { side: Side; invitations: number; guests: number }[];
   guestbookPending: number;
+  /** Wishes the AI hid that no admin has looked at yet. */
+  guestbookAiRejected: number;
   photosPending: number;
   gifts: {
     count: number;

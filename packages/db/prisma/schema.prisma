@@ -223,6 +223,10 @@ model GuestbookEntry {
   authorName   String           @map("author_name")
   message      String
   status       ModerationStatus @default(PENDING)
+  /// Check-in photo (storage object key); kept out of the gallery
+  photoKey     String?          @map("photo_key")
+  /// Why the AI hid it; cleared once an admin moderates it (= seen)
+  aiNote       String?          @map("ai_note")
   createdAt    DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
   invitation   Invitation?      @relation(fields: [invitationId], references: [id], onDelete: SetNull)
 

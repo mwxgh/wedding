@@ -30,6 +30,7 @@ export const publicGuestbookSelect = {
   authorName: true,
   message: true,
   createdAt: true,
+  photoKey: true,
 } as const satisfies Prisma.GuestbookEntrySelect;
 
 export const adminGuestbookInclude = {
@@ -110,9 +111,14 @@ export interface PublicInvitationData {
   events: PublicEventData[];
 }
 
-export type PublicGuestbookEntryData = Prisma.GuestbookEntryGetPayload<{
+/** A guestbook row as selected for the public, before its photo is signed. */
+export type GuestbookRow = Prisma.GuestbookEntryGetPayload<{
   select: typeof publicGuestbookSelect;
 }>;
+
+export type PublicGuestbookEntryData = Omit<GuestbookRow, 'photoKey'> & {
+  photoUrl: string | null;
+};
 
 export interface PublicGalleryData {
   albums: Album[];
@@ -123,7 +129,7 @@ export interface PublicGalleryData {
 
 export type AdminGuestbookEntryData = Prisma.GuestbookEntryGetPayload<{
   include: typeof adminGuestbookInclude;
-}>;
+}> & { photoUrl: string | null };
 
 export type AdminAlbumData = Prisma.AlbumGetPayload<{
   include: typeof adminAlbumInclude;

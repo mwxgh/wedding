@@ -39,6 +39,7 @@ import {
 import { config } from '../config';
 import { PhotoService } from '../photos/photo.service';
 import { GuestbookFeed } from '../public/guestbook-feed.service';
+import { StorageService } from '../storage/storage.service';
 import {
   AlbumDto,
   ModerationDto,
@@ -56,45 +57,53 @@ export class AdminController {
     private readonly prisma: PrismaService,
     private readonly photos: PhotoService,
     private readonly guestbookFeed: GuestbookFeed,
+    private readonly storage: StorageService,
   ) {}
 
   @Get('dashboard')
   async dashboard(): Promise<DashboardData> {
-    const [invitations, events, guestbookPending, photosPending, gifts] =
-      await Promise.all([
-        this.prisma.invitation.findMany({
-          select: {
-            side: true,
-            relation: true,
-            maxGuests: true,
-            openedAt: true,
-            events: {
-              select: {
-                eventId: true,
-                status: true,
-                attendingCount: true,
-                respondedAt: true,
-                tableId: true,
-              },
+    const [
+      invitations,
+      events,
+      guestbookPending,
+      guestbookAiRejected,
+      photosPending,
+      gifts,
+    ] = await Promise.all([
+      this.prisma.invitation.findMany({
+        select: {
+          side: true,
+          relation: true,
+          maxGuests: true,
+          openedAt: true,
+          events: {
+            select: {
+              eventId: true,
+              status: true,
+              attendingCount: true,
+              respondedAt: true,
+              tableId: true,
             },
           },
-        }),
-        this.prisma.event.findMany({
-          orderBy: { startAt: 'asc' },
-          include: { tables: { select: { capacity: true } } },
-        }),
-        this.prisma.guestbookEntry.count({
-          where: { status: ModerationStatus.PENDING },
-        }),
-        this.prisma.photo.count({
-          where: { status: ModerationStatus.PENDING },
-        }),
-        this.prisma.gift.groupBy({
-          by: ['method', 'source', 'side'],
-          _count: { _all: true },
-          _sum: { amount: true },
-        }),
-      ]);
+        },
+      }),
+      this.prisma.event.findMany({
+        orderBy: { startAt: 'asc' },
+        include: { tables: { select: { capacity: true } } },
+      }),
+      this.prisma.guestbookEntry.count({
+        where: { status: ModerationStatus.PENDING },
+      }),
+      this.prisma.guestbookEntry.count({ where: { aiNote: { not: null } } }),
+      this.prisma.photo.count({
+        where: { status: ModerationStatus.PENDING },
+      }),
+      this.prisma.gift.groupBy({
+        by: ['method', 'source', 'side'],
+        _count: { _all: true },
+        _sum: { amount: true },
+      }),
+    ]);
 
     const replies = invitations.flatMap((i) => i.events);
     const eventStats = events.map((e) => {
@@ -161,6 +170,7 @@ export class AdminController {
       })),
       bySide: group((i) => i.side).map(([side, g]) => ({ side, ...g })),
       guestbookPending,
+      guestbookAiRejected,
       photosPending,
       gifts: {
         count: gifts.reduce((n, g) => n + g._count._all, 0),
@@ -219,14 +229,20 @@ export class AdminController {
 
   // --- Guestbook moderation
   @Get('guestbook')
-  guestbook(
+  async guestbook(
     @Query('status') status?: ModerationStatus,
   ): Promise<AdminGuestbookEntryData[]> {
-    return this.prisma.guestbookEntry.findMany({
+    const rows = await this.prisma.guestbookEntry.findMany({
       where: status ? { status } : undefined,
       orderBy: { createdAt: 'desc' },
       include: adminGuestbookInclude,
     });
+    return Promise.all(
+      rows.map(async (r) => ({
+        ...r,
+        photoUrl: r.photoKey ? await this.storage.signedUrl(r.photoKey) : null,
+      })),
+    );
   }
 
   @Patch('guestbook/:id')
@@ -234,20 +250,23 @@ export class AdminController {
     @Param('id') id: string,
     @Body() dto: ModerationDto,
   ): Promise<GuestbookEntry> {
+    // an admin decision also marks an AI rejection as seen
     const entry = await this.prisma.guestbookEntry.update({
       where: { id },
-      data: { status: dto.status },
+      data: { status: dto.status, aiNote: null },
     });
     if (entry.status === ModerationStatus.APPROVED) {
-      const { authorName, message, createdAt } = entry;
-      this.guestbookFeed.publish({ id, authorName, message, createdAt });
+      await this.guestbookFeed.publish(entry);
     }
     return entry;
   }
 
   @Delete('guestbook/:id')
   async deleteGuestbook(@Param('id') id: string): Promise<OkResponse> {
-    await this.prisma.guestbookEntry.delete({ where: { id } });
+    const entry = await this.prisma.guestbookEntry.delete({ where: { id } });
+    if (entry.photoKey) {
+      await this.storage.remove(entry.photoKey).catch(() => undefined);
+    }
     return { ok: true };
   }
 
