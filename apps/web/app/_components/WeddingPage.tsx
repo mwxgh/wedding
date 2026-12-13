@@ -19,7 +19,6 @@ import { Hero } from './Hero';
 import { PhotoUpload } from './PhotoUpload';
 import { Reveal } from './Reveal';
 import { RsvpForm } from './RsvpForm';
-import { Story } from './Story';
 import { WishWall } from './WishWall';
 import {
   BACKDROPS,
@@ -116,8 +115,6 @@ export async function WeddingPage({
             guestName={invitation?.name}
           />
         </Section>
-
-        <Story intro={info.story} />
 
         {events.length > 0 && (
           <Section id="lich-trinh" photo={BACKDROPS.events}>
