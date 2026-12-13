@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 
 import {
   CheckIcon,
+  ChevronLeftIcon,
   ImageIcon,
   Loader2Icon,
   RefreshCwIcon,
@@ -180,11 +181,26 @@ export function CheckinCamera({ couple }: { couple?: string }) {
         pb-[max(1.5rem,env(safe-area-inset-bottom))] text-white`}
     >
       <header className="flex w-full max-w-md flex-col items-center text-center">
-        <span
-          className={'rounded-full bg-white/10 px-4 py-1.5 text-sm font-medium'}
-        >
-          Check-in
-        </span>
+        <div className="relative flex w-full items-center justify-center">
+          {/* for guests who would rather not take a photo */}
+          <a
+            href="/"
+            className={`absolute left-0 flex h-9 items-center gap-1.5
+              rounded-full bg-white/10 pr-3.5 pl-2.5 text-sm font-medium
+              transition-colors outline-none hover:bg-white/20
+              focus-visible:ring-2 focus-visible:ring-gold-light/60`}
+          >
+            <ChevronLeftIcon aria-hidden className="size-4" />
+            Thiệp cưới
+          </a>
+          <span
+            className={
+              'rounded-full bg-white/10 px-4 py-1.5 text-sm font-medium'
+            }
+          >
+            Check-in
+          </span>
+        </div>
         {couple && (
           <p className="mt-3 font-serif text-2xl text-gold-light italic">
             {couple}
