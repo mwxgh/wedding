@@ -8,6 +8,7 @@ import {
   ArrowRightIcon,
   ImageIcon,
   MessageSquareHeartIcon,
+  ShieldAlertIcon,
 } from 'lucide-react';
 
 import type { Dashboard, Side } from '@repo/types';
@@ -269,6 +270,12 @@ export default function DashboardPage() {
                   icon={MessageSquareHeartIcon}
                   label="Lời chúc"
                   count={data.guestbookPending}
+                />
+                <QueueLink
+                  href="/admin/guestbook?status=HIDDEN"
+                  icon={ShieldAlertIcon}
+                  label="AI đã từ chối"
+                  count={data.guestbookAiRejected}
                 />
                 <QueueLink
                   href="/admin/photos?status=PENDING"

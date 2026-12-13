@@ -1,12 +1,18 @@
 'use client';
 
+import { useRef } from 'react';
+
 import {
   CheckIcon,
+  DownloadIcon,
   EyeOffIcon,
   MessageSquareHeartIcon,
+  QrCodeIcon,
   QuoteIcon,
+  ShieldAlertIcon,
   Trash2Icon,
 } from 'lucide-react';
+import { QRCodeCanvas } from 'qrcode.react';
 
 import type { AdminGuestbookEntry, ModerationStatus } from '@repo/types';
 import { Avatar, AvatarFallback } from '@repo/ui/components/avatar';
@@ -19,6 +25,14 @@ import {
   CardHeader,
   CardTitle,
 } from '@repo/ui/components/card';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from '@repo/ui/components/dialog';
 import { Empty } from '@repo/ui/components/empty';
 import { ExportButton } from '@repo/ui/components/export-button';
 
@@ -69,6 +83,7 @@ export default function GuestbookAdminPage() {
               value={status}
               onChange={(v) => setParam(v || 'ALL')}
             />
+            <CheckinQr />
             <ExportButton
               fileName="So luu but"
               disabled={!data}
@@ -145,17 +160,44 @@ export default function GuestbookAdminPage() {
                 </Button>
               </CardAction>
             </CardHeader>
-            <CardContent>
-              <blockquote
-                className={`relative rounded-xl bg-muted/50 py-3 pr-4 pl-10
-                leading-relaxed whitespace-pre-line text-foreground/90`}
-              >
-                <QuoteIcon
-                  aria-hidden
-                  className="absolute top-3 left-3 size-4 text-gold"
+            <CardContent className="flex flex-col gap-3">
+              {e.aiNote && (
+                <p
+                  className={`flex items-start gap-2 rounded-xl border
+                  border-destructive/30 bg-destructive/10 px-3 py-2 text-sm
+                  text-destructive`}
+                >
+                  <ShieldAlertIcon
+                    aria-hidden
+                    className="mt-0.5 size-4 shrink-0"
+                  />
+                  <span>
+                    <span className="font-medium">AI đã ẩn:</span> {e.aiNote}
+                  </span>
+                </p>
+              )}
+              {e.photoUrl && (
+                // eslint-disable-next-line @next/next/no-img-element -- signed upload URL
+                <img
+                  src={e.photoUrl}
+                  alt={`Ảnh check-in của ${e.authorName}`}
+                  loading="lazy"
+                  className={`aspect-square w-full max-w-64 rounded-xl
+                  object-cover`}
                 />
-                {e.message}
-              </blockquote>
+              )}
+              {e.message && (
+                <blockquote
+                  className={`relative rounded-xl bg-muted/50 py-3 pr-4 pl-10
+                  leading-relaxed whitespace-pre-line text-foreground/90`}
+                >
+                  <QuoteIcon
+                    aria-hidden
+                    className="absolute top-3 left-3 size-4 text-gold"
+                  />
+                  {e.message}
+                </blockquote>
+              )}
             </CardContent>
           </Card>
         ))}
@@ -172,5 +214,53 @@ export default function GuestbookAdminPage() {
         )}
       </div>
     </>
+  );
+}
+
+/** QR for the party: opens the check-in camera; downloadable as a PNG to print. */
+function CheckinQr() {
+  const canvas = useRef<HTMLCanvasElement>(null);
+  // the admin runs on the same origin as the guest site
+  const url =
+    typeof window === 'undefined' ? '' : `${window.location.origin}/checkin`;
+  const download = () => {
+    const a = document.createElement('a');
+    a.href = canvas.current?.toDataURL('image/png') ?? '';
+    a.download = 'qr-checkin.png';
+    a.click();
+  };
+  return (
+    <Dialog>
+      <DialogTrigger
+        render={<Button variant="outline" size="sm" className="max-sm:h-11" />}
+      >
+        <QrCodeIcon data-icon="inline-start" aria-hidden />
+        QR check-in
+      </DialogTrigger>
+      <DialogContent className="sm:max-w-sm">
+        <DialogHeader>
+          <DialogTitle>QR check-in</DialogTitle>
+          <DialogDescription>
+            In mã này ở tiệc. Khách quét sẽ mở camera để chụp ảnh và gửi lời
+            chúc; AI duyệt ngay, bài bị từ chối sẽ hiện ở đây.
+          </DialogDescription>
+        </DialogHeader>
+        <div className="flex flex-col items-center gap-3">
+          <QRCodeCanvas
+            ref={canvas}
+            value={url}
+            size={1024}
+            marginSize={2}
+            level="M"
+            className="size-64! rounded-xl"
+          />
+          <code className="text-xs break-all text-muted-foreground">{url}</code>
+        </div>
+        <Button onClick={download}>
+          <DownloadIcon data-icon="inline-start" aria-hidden />
+          Tải PNG để in
+        </Button>
+      </DialogContent>
+    </Dialog>
   );
 }
