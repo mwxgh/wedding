@@ -272,7 +272,7 @@ export default function DashboardPage() {
                   count={data.guestbookPending}
                 />
                 <QueueLink
-                  href="/admin/guestbook?status=HIDDEN"
+                  href="/admin/guestbook?status=HIDDEN&ai=1"
                   icon={ShieldAlertIcon}
                   label="AI đã từ chối"
                   count={data.guestbookAiRejected}

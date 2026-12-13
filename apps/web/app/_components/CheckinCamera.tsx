@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 import {
   CheckIcon,
@@ -67,7 +67,14 @@ function squareJpeg(
  */
 export function CheckinCamera({ couple }: { couple?: string }) {
   const reduce = useReducedMotion();
-  const video = useRef<HTMLVideoElement>(null);
+  const video = useRef<HTMLVideoElement | null>(null);
+  const stream = useRef<MediaStream | null>(null);
+  // The <video> can mount after the stream is ready (it waits for the "sent"
+  // view's exit animation), so whichever comes second connects the two.
+  const attachVideo = useCallback((el: HTMLVideoElement | null) => {
+    video.current = el;
+    if (el && stream.current) el.srcObject = stream.current;
+  }, []);
   const fileInput = useRef<HTMLInputElement>(null);
   const [facing, setFacing] = useState<Facing>('user');
   const [ready, setReady] = useState(false);
@@ -89,7 +96,6 @@ export function CheckinCamera({ couple }: { couple?: string }) {
       setCamError(true);
       return;
     }
-    let stream: MediaStream | undefined;
     let cancelled = false;
     setReady(false);
     navigator.mediaDevices
@@ -103,14 +109,15 @@ export function CheckinCamera({ couple }: { couple?: string }) {
       })
       .then((s) => {
         if (cancelled) return s.getTracks().forEach((t) => t.stop());
-        stream = s;
+        stream.current = s;
         setCamError(false);
         if (video.current) video.current.srcObject = s;
       })
       .catch(() => !cancelled && setCamError(true));
     return () => {
       cancelled = true;
-      stream?.getTracks().forEach((t) => t.stop());
+      stream.current?.getTracks().forEach((t) => t.stop());
+      stream.current = null;
     };
   }, [facing, shot, sent]);
 
@@ -286,7 +293,7 @@ export function CheckinCamera({ couple }: { couple?: string }) {
                   </div>
                 ) : (
                   <video
-                    ref={video}
+                    ref={attachVideo}
                     autoPlay
                     playsInline
                     muted

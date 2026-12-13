@@ -11,6 +11,7 @@ import {
   QuoteIcon,
   ShieldAlertIcon,
   Trash2Icon,
+  XIcon,
 } from 'lucide-react';
 import { QRCodeCanvas } from 'qrcode.react';
 
@@ -38,7 +39,12 @@ import { ExportButton } from '@repo/ui/components/export-button';
 
 import { StatusBadge } from '../../_components/common';
 import { MODERATION_LABEL, formatDateTime } from '../../_lib/format';
-import { useQueryParam, useRunner, useUndoableDelete } from '../_lib/actions';
+import {
+  useQueryParam,
+  useRunner,
+  useSetQuery,
+  useUndoableDelete,
+} from '../_lib/actions';
 import { useAdminData, useAuth } from '../_lib/auth';
 import { guestbookSheets } from '../_lib/exports';
 import { ModerationTabs } from '../_lib/moderation-tabs';
@@ -47,11 +53,18 @@ import { ErrorAlert, ListSkeleton, PageHeader } from '../_lib/ui';
 export default function GuestbookAdminPage() {
   const { api } = useAuth();
   // default tab is "Chờ duyệt"; "Tất cả" is stored as ?status=ALL
-  const [param, setParam] = useQueryParam('status');
+  const [param] = useQueryParam('status');
+  // ?ai=1 (from the dashboard): only AI rejections nobody has looked at yet
+  const [ai] = useQueryParam('ai');
+  const setQuery = useSetQuery();
   const status = (param === 'ALL' ? '' : (param ?? 'PENDING')) as
     '' | ModerationStatus;
+  const query = new URLSearchParams({
+    ...(status && { status }),
+    ...(ai === '1' && { ai: '1' }),
+  }).toString();
   const { data, error, reload } = useAdminData<AdminGuestbookEntry[]>(
-    `/admin/guestbook${status ? `?status=${status}` : ''}`,
+    `/admin/guestbook${query ? `?${query}` : ''}`,
   );
   const { run, isBusy } = useRunner();
   const { hidden, schedule } = useUndoableDelete(
@@ -81,8 +94,20 @@ export default function GuestbookAdminPage() {
           <>
             <ModerationTabs
               value={status}
-              onChange={(v) => setParam(v || 'ALL')}
+              onChange={(v) => setQuery({ status: v || 'ALL', ai: null })}
             />
+            {ai === '1' && (
+              <Button
+                variant="secondary"
+                size="sm"
+                className="max-sm:h-11"
+                onClick={() => setQuery({ ai: null })}
+              >
+                <ShieldAlertIcon data-icon="inline-start" aria-hidden />
+                Chỉ bài AI từ chối
+                <XIcon data-icon="inline-end" aria-hidden />
+              </Button>
+            )}
             <CheckinQr />
             <ExportButton
               fileName="So luu but"
