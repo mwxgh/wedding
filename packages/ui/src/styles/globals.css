@@ -8,167 +8,108 @@
 
 @custom-variant dark (&:is(.dark *));
 
-/* shadcn tokens — "Sage & Champagne": deep sage primary, champagne accent,
-   warm ivory surfaces. Text pairs checked >= 4.5:1 on background and card. */
+/* shadcn tokens: white, beige and charcoal with a wine red kept for actions (after
+   muji.com.vn, shared with monngonnholau). Text pairs >= 4.5:1, field borders >= 3:1. */
 :root {
   --radius: 0.875rem;
-  --background: #f8f6f1;
-  --foreground: #1e2a24;
+  --background: #ffffff;
+  --foreground: #3c3c43;
   --card: #ffffff;
-  --card-foreground: #1e2a24;
+  --card-foreground: #3c3c43;
   --popover: #ffffff;
-  --popover-foreground: #1e2a24;
-  --primary: #3f6b55;
+  --popover-foreground: #3c3c43;
+  --primary: #7f0019;
   --primary-foreground: #ffffff;
-  --secondary: #eaf0ea;
-  --secondary-foreground: #2f5242;
-  --muted: #f1eee7;
-  --muted-foreground: #5b655f;
-  --accent: #f4ecdc;
-  --accent-foreground: #6b4f1d;
-  --destructive: #b3403a;
+  --secondary: #f4eede;
+  --secondary-foreground: #3c3c43;
+  --muted: #f4eede;
+  --muted-foreground: #66625a;
+  --accent: #f4eede;
+  --accent-foreground: #3c3c43;
+  --destructive: #b3261e;
   /* Status tones; text on a 10% tint of itself stays >= 4.5:1 */
   --success: #2e6b47;
   --warning: #8a5a10;
-  --border: #e5dfd4;
-  --input: #8f8778; /* >= 3:1 on card and background (WCAG 1.4.11) */
-  --ring: #3f6b55;
-  /* Chart series: sage / amber / plum differ in lightness as well as hue so
-     they stay apart under CVD; charts still ship legends and direct labels. */
-  --chart-1: #3f6b55; /* sage */
-  --chart-2: #d39b3a; /* amber */
-  --chart-3: #8a5fa8; /* plum */
-  --chart-4: #d8d2c8; /* neutral: "not yet" */
-  --chart-5: #ece8e0; /* track / de-emphasis */
-  --sidebar: #fdfcf9;
-  --sidebar-foreground: #1e2a24;
-  --sidebar-primary: #3f6b55;
+  --border: #e8dfca;
+  --input: #8f8672;
+  --ring: #7f0019;
+  /* Chart series differ in lightness as well as hue so they stay apart under
+     CVD; charts still ship legends and direct labels. */
+  --chart-1: #7f0019; /* wine */
+  --chart-2: #b08d57; /* camel */
+  --chart-3: #66625a; /* taupe */
+  --chart-4: #d6cab0; /* neutral: "not yet" */
+  --chart-5: #f4eede; /* track / de-emphasis */
+  --sidebar: #faf7f0;
+  --sidebar-foreground: #3c3c43;
+  --sidebar-primary: #7f0019;
   --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #eaf0ea;
-  --sidebar-accent-foreground: #2f5242;
-  --sidebar-border: #e5dfd4;
-  --sidebar-ring: #3f6b55;
+  --sidebar-accent: #f4eede;
+  --sidebar-accent-foreground: #3c3c43;
+  --sidebar-border: #e8dfca;
+  --sidebar-ring: #7f0019;
 
   /* Wedding extras (names kept for compatibility):
-     rose-deep = deep brand tone for display text, gold = champagne accent. */
-  --rose-deep: #2f5242;
-  --gold: #b8945a;
+     rose-deep = display text, gold = camel accent. */
+  --rose-deep: #7f0019;
+  --gold: #82632f;
   /* Gold that stays legible on the primary colour */
-  --gold-light: #ecdcb6;
+  --gold-light: #e0ceaa;
 }
 
-/* Wedding invitation theme — đỏ đô (burgundy) + ngà (ivory) + vàng kim.
+/* Wedding invitation: same palette on warm ivory, charcoal display text.
    Keyed on :root so portalled dialogs and toasts pick it up too; active while
    an element with data-theme="invite" is mounted (the guest pages). */
 :root:has([data-theme='invite']) {
-  /* soft romantic: warm ivory, plum-brown ink, one dusty-rose accent.
-     rose-deep/gold keep their names so every component follows along;
-     text pairs >= 4.5:1, field borders >= 3:1. */
   --radius: 1.25rem;
-  --background: #f8f3ee;
-  --foreground: #3a2c2e;
-  --card: #fffaf6;
-  --card-foreground: #3a2c2e;
-  --popover: #fffaf6;
-  --popover-foreground: #3a2c2e;
-  --primary: #9b4f5f;
-  --primary-foreground: #fff8f5;
-  --secondary: #f1e4e1;
-  --secondary-foreground: #5c3a41;
-  --muted: #f1e8e2;
-  --muted-foreground: #74605f;
-  --accent: #f6e3e3;
-  --accent-foreground: #7d3b4a;
-  --destructive: #b3261e;
-  --border: #e9dcd5;
-  --input: #9a827c;
-  --ring: #b9707f;
-  --rose-deep: #3a2c2e;
-  --gold: #a3566a;
-  --gold-light: #f3c9d1;
+  --background: #faf7f0;
+  --rose-deep: #3c3c43;
 }
 
-/* Admin theme: graphite neutrals with a breath of ivory, one sage accent from the
-   brand. Light and dark are designed as a pair; text pairs >= 4.5:1, field borders
-   >= 3:1. Keyed on :root so portalled dialogs, menus and toasts pick it up; active
-   while the admin shell ([data-theme="admin"]) is mounted. */
+/* Admin: same palette, tighter corners, plus a dark variant. Keyed on :root so
+   portalled dialogs, menus and toasts pick it up; active while the admin shell
+   ([data-theme="admin"]) is mounted. */
 :root:has([data-theme='admin']) {
   --radius: 0.75rem;
-  --background: oklch(0.985 0.002 95);
-  --foreground: oklch(0.2 0.006 160);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.2 0.006 160);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.2 0.006 160);
-  --primary: oklch(0.47 0.062 160);
-  --primary-foreground: oklch(0.99 0 0);
-  --secondary: oklch(0.955 0.014 160);
-  --secondary-foreground: oklch(0.36 0.05 160);
-  --muted: oklch(0.962 0.003 95);
-  --muted-foreground: oklch(0.5 0.008 150);
-  --accent: oklch(0.955 0.003 95);
-  --accent-foreground: oklch(0.2 0.006 160);
-  --destructive: oklch(0.54 0.17 27);
-  --success: oklch(0.5 0.1 155);
-  --warning: oklch(0.52 0.1 70);
-  --border: oklch(0.2 0.006 160 / 0.09);
-  --input: oklch(0.66 0.006 150);
-  --ring: oklch(0.47 0.062 160);
-  --chart-1: oklch(0.47 0.062 160);
-  --chart-2: oklch(0.72 0.12 75);
-  --chart-3: oklch(0.54 0.1 320);
-  --chart-4: oklch(0.88 0.004 95);
-  --chart-5: oklch(0.94 0.003 95);
-  --sidebar: oklch(0.97 0.003 95);
-  --sidebar-foreground: oklch(0.2 0.006 160);
-  --sidebar-primary: oklch(0.47 0.062 160);
-  --sidebar-primary-foreground: oklch(0.99 0 0);
-  --sidebar-accent: oklch(0.2 0.006 160 / 0.06);
-  --sidebar-accent-foreground: oklch(0.2 0.006 160);
-  --sidebar-border: oklch(0.2 0.006 160 / 0.08);
-  --sidebar-ring: oklch(0.47 0.062 160);
-  --rose-deep: oklch(0.36 0.05 160);
-  --gold: oklch(0.66 0.09 80);
-  --gold-light: oklch(0.9 0.05 85);
 }
 
 :root.dark:has([data-theme='admin']) {
-  --background: oklch(0.155 0.004 150);
-  --foreground: oklch(0.955 0.003 95);
-  --card: oklch(0.19 0.004 150);
-  --card-foreground: oklch(0.955 0.003 95);
-  --popover: oklch(0.215 0.005 150);
-  --popover-foreground: oklch(0.955 0.003 95);
-  --primary: oklch(0.78 0.075 160);
-  --primary-foreground: oklch(0.2 0.03 160);
-  --secondary: oklch(0.27 0.025 160);
-  --secondary-foreground: oklch(0.88 0.045 160);
-  --muted: oklch(0.235 0.004 150);
-  --muted-foreground: oklch(0.71 0.006 95);
-  --accent: oklch(0.255 0.004 150);
-  --accent-foreground: oklch(0.955 0.003 95);
+  --background: #1d1c1a;
+  --foreground: #f1ece1;
+  --card: #272623;
+  --card-foreground: #f1ece1;
+  --popover: #272623;
+  --popover-foreground: #f1ece1;
+  --primary: #dc9a94;
+  --primary-foreground: #2b0a10;
+  --secondary: #33312d;
+  --secondary-foreground: #f1ece1;
+  --muted: #33312d;
+  --muted-foreground: #b3ac9e;
+  --accent: #33312d;
+  --accent-foreground: #f1ece1;
   --destructive: oklch(0.7 0.16 25);
   --success: oklch(0.76 0.12 155);
   --warning: oklch(0.8 0.11 75);
-  --border: oklch(1 0 0 / 0.09);
-  --input: oklch(1 0 0 / 0.3);
-  --ring: oklch(0.78 0.075 160);
-  --chart-1: oklch(0.78 0.075 160);
-  --chart-2: oklch(0.79 0.11 75);
-  --chart-3: oklch(0.72 0.1 320);
-  --chart-4: oklch(0.36 0.005 150);
-  --chart-5: oklch(0.28 0.004 150);
-  --sidebar: oklch(0.175 0.004 150);
-  --sidebar-foreground: oklch(0.955 0.003 95);
-  --sidebar-primary: oklch(0.78 0.075 160);
-  --sidebar-primary-foreground: oklch(0.2 0.03 160);
-  --sidebar-accent: oklch(1 0 0 / 0.07);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 0.08);
-  --sidebar-ring: oklch(0.78 0.075 160);
-  --rose-deep: oklch(0.88 0.045 160);
-  --gold: oklch(0.8 0.09 80);
-  --gold-light: oklch(0.4 0.05 80);
+  --border: #403d38;
+  --input: #7d776b;
+  --ring: #dc9a94;
+  --chart-1: #dc9a94;
+  --chart-2: #a07c3f;
+  --chart-3: #d9d3c6;
+  --chart-4: #5a554c;
+  --chart-5: #38352f;
+  --sidebar: #242320;
+  --sidebar-foreground: #f1ece1;
+  --sidebar-primary: #dc9a94;
+  --sidebar-primary-foreground: #2b0a10;
+  --sidebar-accent: #33312d;
+  --sidebar-accent-foreground: #f1ece1;
+  --sidebar-border: #403d38;
+  --sidebar-ring: #dc9a94;
+  --rose-deep: #dc9a94;
+  --gold: #c9a873;
+  --gold-light: #6b5a3c;
 }
 
 /* Admin type: Geist for the interface (Vietnamese subset), Geist Mono for figures.
@@ -234,11 +175,11 @@ body:has([data-theme='admin']) {
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
   --shadow-soft:
-    0 1px 2px rgb(30 42 36 / 0.04), 0 8px 24px -8px rgb(30 42 36 / 0.1);
+    0 1px 2px rgb(60 60 67 / 0.04), 0 8px 24px -8px rgb(60 60 67 / 0.1);
   --animate-float-up: float-up 16s linear infinite;
   --animate-marquee: marquee 38s linear infinite;
   --shadow-lift:
-    0 2px 4px rgb(30 42 36 / 0.04), 0 20px 40px -12px rgb(30 42 36 / 0.18);
+    0 2px 4px rgb(60 60 67 / 0.04), 0 20px 40px -12px rgb(60 60 67 / 0.18);
 }
 
 @layer base {

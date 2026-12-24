@@ -35,7 +35,7 @@ export function Announcement({
       <Reveal>
         <div
           className={`rounded-[2.5rem] border border-white/60 bg-card/70 px-6
-            py-12 text-center shadow-[0_30px_80px_-40px_rgb(58_44_46/0.45)]
+            py-12 text-center shadow-[0_30px_80px_-40px_rgb(60_60_67/0.45)]
             backdrop-blur-xl sm:px-14 sm:py-16`}
         >
           {hasFamilies && (
@@ -89,8 +89,8 @@ export function Announcement({
         <Reveal delay={0.15}>
           <div
             className={`mt-6 rounded-[2.5rem] bg-primary px-6 py-12 text-center
-            text-primary-foreground
-            shadow-[0_30px_80px_-40px_rgb(155_79_95/0.7)] sm:px-14`}
+            text-primary-foreground shadow-[0_30px_80px_-40px_rgb(127_0_25/0.7)]
+            sm:px-14`}
           >
             <p className="font-serif text-xl text-gold-light italic">
               Trân trọng kính mời

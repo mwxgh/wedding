@@ -10,9 +10,9 @@ export function EventCard({ event }: { event: EventJson }) {
     <article
       className={`group flex h-full flex-col rounded-[2rem] border
         border-white/60 bg-card/70 p-7
-        shadow-[0_24px_60px_-36px_rgb(58_44_46/0.45)] backdrop-blur-xl
+        shadow-[0_24px_60px_-36px_rgb(60_60_67/0.45)] backdrop-blur-xl
         transition-[translate,box-shadow] duration-500 ease-out
-        hover:-translate-y-1 hover:shadow-[0_32px_70px_-36px_rgb(58_44_46/0.55)]
+        hover:-translate-y-1 hover:shadow-[0_32px_70px_-36px_rgb(60_60_67/0.55)]
         sm:p-9`}
     >
       <div className="flex items-baseline justify-between gap-4">

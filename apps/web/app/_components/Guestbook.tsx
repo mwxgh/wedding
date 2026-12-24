@@ -53,7 +53,7 @@ export function Guestbook({
   return (
     <Card
       className={`mx-auto max-w-2xl rounded-[2rem] border border-white/60
-        bg-card/75 py-8 shadow-[0_30px_80px_-40px_rgb(58_44_46/0.45)]
+        bg-card/75 py-8 shadow-[0_30px_80px_-40px_rgb(60_60_67/0.45)]
         backdrop-blur-xl`}
     >
       <CardContent className="sm:px-8 sm:py-2">
