@@ -47,7 +47,7 @@ cp apps/web/.env.example apps/web/.env
 cp packages/db/.env.example packages/db/.env
 
 pnpm infra:up       # = pnpm infra:up của ../turbo: PostgreSQL, Redis, RustFS dùng chung với turbo
-pnpm db:push        # đẩy schema vào DB + generate client và types
+pnpm db:migrate     # chạy migration + generate client và types
 pnpm db:seed
 pnpm dev            # chạy api + web
 ```
@@ -76,7 +76,7 @@ Các app (wedding, turbo, …) dùng chung một user/database Postgres và ch�
 postgresql://postgres:<mật khẩu>@127.0.0.1:5432/postgres?schema=wedding
 ```
 
-- `prisma db push` tự tạo schema nếu chưa có.
+- `prisma migrate` tự tạo schema nếu chưa có.
 - Lúc chạy, `createAdapter` (`@repo/db`) đọc `?schema=` và truyền cho `PrismaPg`.
 - Trên server, đặt `POSTGRES_SCHEMA` trong `/srv/wedding/.env` (mặc định `wedding`).
 
@@ -90,7 +90,8 @@ postgresql://postgres:<mật khẩu>@127.0.0.1:5432/postgres?schema=wedding
 | `pnpm test`                        | Chạy test                                                     |
 | `pnpm db:generate`                 | Sinh Prisma client cho api (`packages/db/src/generated`)      |
 | `pnpm db:types`                    | Sinh interface + enum cho FE (`packages/types/src/generated`) |
-| `pnpm db:push`                     | Đẩy schema thẳng vào DB (kèm generate), chưa dùng migration   |
+| `pnpm db:migrate`                  | Tạo và chạy migration ở local (kèm generate)                  |
+| `pnpm db:deploy`                   | Chạy các migration còn thiếu (prod chạy lệnh này khi deploy)  |
 | `pnpm db:check`                    | Kiểm tra DB có khớp schema không                              |
 | `pnpm db:studio`                   | Mở Prisma Studio                                              |
 | `pnpm infra:up` / `infra:down`     | Bật/tắt hạ tầng Docker của turbo-base (`../turbo`)            |
@@ -106,7 +107,7 @@ packages/db/prisma/schema.prisma
 ```
 
 - Generator `types` nằm ở `packages/db/prisma/generators/types.ts`. Nó sinh interface theo dạng JSON mà api gửi: `DateTime` và `BigInt` thành `string`, quan hệ là field optional.
-- Đổi schema thì chạy `pnpm db:push` (hoặc `pnpm db:types`) rồi commit `packages/types/src/generated`. Không sửa tay file sinh ra.
+- Đổi schema thì chạy `pnpm db:migrate --name <thay_doi>` rồi commit thư mục migration mới và `packages/types/src/generated`. Không sửa tay file sinh ra, không sửa migration đã chạy.
 - Response cho web viết trong `packages/types/src/responses.ts` bằng model sinh ra, ví dụ `With<Event, { tables: Table[] }>`.
 - Api giữ object `include`/`select` của Prisma và kiểu `*Data` trong `apps/api/src/common/responses.ts`. Cuối file có phép kiểm tra lúc biên dịch: nếu dữ liệu api trả về không khớp kiểu của web thì `check-types` báo lỗi.
 
