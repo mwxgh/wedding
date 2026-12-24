@@ -129,7 +129,7 @@ function AnnouncementCard({ info }: { info: WeddingInfo | null }) {
 }
 
 export default function LoginPage() {
-  const { login } = useAuth();
+  const { login, token: activeToken } = useAuth();
   const router = useRouter();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -137,6 +137,7 @@ export default function LoginPage() {
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [google, setGoogle] = useState(false);
+  const [newToken, setNewToken] = useState<string | null>(null);
   const [info, setInfo] = useState<WeddingInfo | null>(null);
 
   useEffect(() => {
@@ -148,7 +149,7 @@ export default function LoginPage() {
     if (token || code) window.history.replaceState(null, '', '/admin/login');
     if (token) {
       login(token);
-      router.replace('/admin');
+      setNewToken(token);
       return;
     }
     if (code) setError(GOOGLE_ERRORS[code] ?? 'Đăng nhập bằng Google lỗi.');
@@ -158,7 +159,13 @@ export default function LoginPage() {
     clientFetch<PublicWedding>('/public/wedding')
       .then((w) => setInfo(w.info))
       .catch(() => setInfo(null));
-  }, [login, router]);
+  }, [login]);
+
+  // Leave only once AuthProvider holds the new token: navigating earlier renders
+  // /admin with the old one, and its guard sends the user straight back here
+  useEffect(() => {
+    if (newToken && newToken === activeToken) router.replace('/admin');
+  }, [newToken, activeToken, router]);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -170,7 +177,7 @@ export default function LoginPage() {
         body,
       });
       login(res.accessToken);
-      router.replace('/admin');
+      setNewToken(res.accessToken);
     } catch (err) {
       setError((err as Error).message);
       setLoading(false);
