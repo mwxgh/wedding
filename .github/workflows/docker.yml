@@ -3,6 +3,7 @@ name: docker
 on:
   push:
     branches: [main]
+  pull_request:
   workflow_dispatch:
 
 # One deploy at a time; a newer push waits instead of racing the older one
@@ -23,6 +24,14 @@ jobs:
   # Runs beside `build`, so it adds no time unless it fails.
   check:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_PASSWORD: ci
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd pg_isready --health-interval 2s --health-retries 20
     steps:
       - uses: actions/checkout@v7
 
@@ -44,7 +53,14 @@ jobs:
 
       - run: pnpm turbo run lint check-types test
 
+      # A schema change without its migration would reach prod with missing columns
+      - name: Migrations match the schema
+        env:
+          DATABASE_URL: postgresql://postgres:ci@127.0.0.1:5432/postgres?schema=wedding
+        run: pnpm db:deploy && pnpm db:check
+
   build:
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     strategy:
       matrix:

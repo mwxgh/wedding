@@ -44,8 +44,9 @@ RUN pnpm turbo run build --filter=api
 RUN --mount=type=cache,id=pnpm,target=/root/.local/share/pnpm/store \
     pnpm --filter=api deploy --prod --legacy /prod/api
 
-# --- One-off schema sync (`--target migrate`): only the Prisma CLI and the
-# schema, runs `prisma db push` (no migration files while in development).
+# --- One-off migration (`--target migrate`): only the Prisma CLI, the schema
+# and its migrations, runs `prisma migrate deploy`
+# (see migrate.sh).
 # Built from `builder` it carried the whole workspace install and filled the
 # small VPS disk on pull
 FROM node:${NODE_VERSION} AS migrate
@@ -59,8 +60,9 @@ RUN PRISMA=$(sed -n "s/^  'prisma': //p" /tmp/pnpm-workspace.yaml) \
  && npm install --omit=dev --no-audit --no-fund "prisma@$PRISMA" "dotenv@$DOTENV" \
  && npm cache clean --force && rm /tmp/pnpm-workspace.yaml
 COPY packages/db/prisma.config.ts ./
-COPY packages/db/prisma/schema.prisma ./prisma/
-CMD ["node_modules/.bin/prisma", "db", "push"]
+COPY packages/db/prisma/schema.prisma packages/db/prisma/migrate.sh ./prisma/
+COPY packages/db/prisma/migrations ./prisma/migrations
+CMD ["sh", "prisma/migrate.sh"]
 
 # --- Runtime (default target, keep it last)
 FROM node:${NODE_VERSION} AS runner

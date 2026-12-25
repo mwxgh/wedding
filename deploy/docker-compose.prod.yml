@@ -98,7 +98,7 @@ services:
       API_URL: http://api:3001
       NODE_OPTIONS: --max-old-space-size=256
 
-  # Syncs the Prisma schema to the database (`prisma db push`), then exits:
+  # Applies pending Prisma migrations (`prisma migrate deploy`), then exits:
   #   docker compose ... run --rm migrate
   migrate:
     image: ${IMAGE_PREFIX:-wedding}-migrate:${TAG:-latest}
