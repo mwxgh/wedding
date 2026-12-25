@@ -7,15 +7,8 @@ import type { Photo } from '@repo/db';
 import { PrismaService } from '@repo/db/nest';
 import type { OkResponse } from '@repo/types';
 
+import { sniffImage } from '../common/image-type';
 import { StorageService } from '../storage/storage.service';
-
-const ALLOWED_MIME: Record<string, string> = {
-  'image/jpeg': 'jpg',
-  'image/png': 'png',
-  'image/webp': 'webp',
-  'image/heic': 'heic',
-  'image/heif': 'heif',
-};
 
 export interface UploadInput {
   file: Express.Multer.File | undefined;
@@ -34,26 +27,32 @@ export class PhotoService {
 
   async upload({ file, caption, albumId, invitationId, status }: UploadInput) {
     if (!file) throw new BadRequestException('Thiếu file ảnh');
-    const ext = ALLOWED_MIME[file.mimetype];
-    if (!ext)
-      throw new BadRequestException('Chỉ hỗ trợ ảnh JPG, PNG, WEBP, HEIC');
+    // HEIC is refused: most browsers cannot show it
+    const type = sniffImage(file.buffer);
+    if (!type) throw new BadRequestException('Chỉ hỗ trợ ảnh JPG, PNG, WEBP');
 
     const prefix = invitationId ? 'guests' : 'couple';
-    const objectKey = `photos/${prefix}/${randomUUID()}.${ext}`;
-    await this.storage.put(objectKey, file.buffer, file.mimetype);
+    const objectKey = `photos/${prefix}/${randomUUID()}.${type.ext}`;
+    await this.storage.put(objectKey, file.buffer, type.mime);
 
-    const photo = await this.prisma.photo.create({
-      data: {
-        objectKey,
-        mimeType: file.mimetype,
-        sizeBytes: file.size,
-        caption: caption || null,
-        albumId: albumId || null,
-        invitationId: invitationId || null,
-        status,
-      },
-    });
-    return this.withUrl(photo);
+    try {
+      const photo = await this.prisma.photo.create({
+        data: {
+          objectKey,
+          mimeType: type.mime,
+          sizeBytes: file.size,
+          caption: caption || null,
+          albumId: albumId || null,
+          invitationId: invitationId || null,
+          status,
+        },
+      });
+      return this.withUrl(photo);
+    } catch (err) {
+      // no row points at the file: do not leave it behind in storage
+      await this.storage.remove(objectKey).catch(() => undefined);
+      throw err;
+    }
   }
 
   async remove(id: string): Promise<OkResponse> {

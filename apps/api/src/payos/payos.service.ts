@@ -24,6 +24,7 @@ import type {
   PublicGiftPaymentData,
 } from '@repo/types';
 
+import { RateLimiter } from '../common/rate-limit';
 import { hint, open, seal } from '../common/secret-box';
 import { config } from '../config';
 import type { GiftPaymentDto, PayosConfigDto } from './payos.dto';
@@ -36,8 +37,8 @@ const isPayosSide = (side: string): side is PayosSide =>
 
 /** Poll payOS for one payment at most this often. */
 const CHECK_EVERY_MS = 4_000;
-/** Guests can open at most this many QR codes per window, per IP. */
-const RATE = { max: 8, windowMs: 10 * 60_000 };
+/** Guests can open at most 8 QR codes per 10 minutes, per IP. */
+const giftLimiter = new RateLimiter(8, 10 * 60_000);
 
 interface Paid {
   amount: number;
@@ -63,7 +64,6 @@ export class PayosService {
     PayosSide,
     { client: PayOS; version: number }
   >();
-  private readonly hits = new Map<string, number[]>();
 
   constructor(private readonly prisma: PrismaService) {}
 
@@ -173,19 +173,6 @@ export class PayosService {
     return client;
   }
 
-  private rateLimit(ip: string) {
-    const now = Date.now();
-    const recent = (this.hits.get(ip) ?? []).filter(
-      (t) => now - t < RATE.windowMs,
-    );
-    if (recent.length >= RATE.max)
-      throw new HttpException(
-        'Bạn tạo mã hơi nhiều, thử lại sau ít phút nhé',
-        HttpStatus.TOO_MANY_REQUESTS,
-      );
-    this.hits.set(ip, [...recent, now]);
-  }
-
   // ---------- guest flow ----------
 
   async createGift(
@@ -193,7 +180,11 @@ export class PayosService {
     ip: string,
   ): Promise<PublicGiftPaymentData> {
     const client = await this.client(dto.side, { forNewGift: true });
-    this.rateLimit(ip);
+    if (!giftLimiter.hit(ip))
+      throw new HttpException(
+        'Bạn tạo mã hơi nhiều, thử lại sau ít phút nhé',
+        HttpStatus.TOO_MANY_REQUESTS,
+      );
 
     const invitation = dto.invitationCode
       ? await this.prisma.invitation.findUnique({

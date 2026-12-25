@@ -75,7 +75,7 @@ export interface EventInput extends EventTimingInput {
   side: Side;
   venueName: string;
   address: string;
-  mapUrl?: string;
+  mapUrl?: string | null;
   sortOrder?: number;
 }
 
@@ -109,9 +109,9 @@ export interface InvitationInput {
   side: Side;
   relation?: Relation;
   maxGuests?: number;
-  groupName?: string;
-  phone?: string;
-  note?: string;
+  groupName?: string | null;
+  phone?: string | null;
+  note?: string | null;
   guests?: GuestInput[];
   eventIds?: string[];
 }
@@ -142,11 +142,11 @@ export interface GiftInput {
   giverName: string;
   method: GiftMethod;
   amount?: number;
-  description?: string;
+  description?: string | null;
   /** Family that received it. */
   side?: Side | null;
-  invitationId?: string;
-  eventId?: string;
+  invitationId?: string | null;
+  eventId?: string | null;
   receivedAt?: string;
 }
 
@@ -183,12 +183,12 @@ export interface BudgetInput {
 export interface ExpenseInput {
   category: PlanCategory;
   name: string;
-  vendor?: string;
+  vendor?: string | null;
   /** Expected cost, VND. */
   estimated?: number;
   side?: Side;
   dueDate?: string | null;
-  note?: string;
+  note?: string | null;
 }
 
 export interface PaymentInput {
@@ -202,7 +202,7 @@ export interface TaskInput {
   category?: PlanCategory;
   dueDate?: string | null;
   assignee?: Side | null;
-  note?: string;
+  note?: string | null;
   expenseId?: string | null;
   /** Mark done (sets doneAt) or not done (clears it). */
   done?: boolean;

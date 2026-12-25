@@ -3,6 +3,8 @@ import {
   Controller,
   Get,
   HttpCode,
+  HttpException,
+  HttpStatus,
   Post,
   Req,
   UnauthorizedException,
@@ -16,7 +18,11 @@ import { PrismaService } from '@repo/db/nest';
 import { EmailField, StringField } from '@repo/nest-common';
 import type { LoginRequest, LoginResponse } from '@repo/types';
 
+import { RateLimiter } from '../common/rate-limit';
 import { AdminGuard, type AdminPayload } from './auth.guard';
+
+/** Password attempts per client IP; stops guessing, not a forgetful admin. */
+const loginLimiter = new RateLimiter(10, 15 * 60_000);
 
 class LoginDto implements LoginRequest {
   @EmailField() email: string;
@@ -32,7 +38,15 @@ export class AuthController {
 
   @Post('login')
   @HttpCode(200)
-  async login(@Body() dto: LoginDto): Promise<LoginResponse> {
+  async login(
+    @Req() req: { ip?: string },
+    @Body() dto: LoginDto,
+  ): Promise<LoginResponse> {
+    if (!loginLimiter.hit(req.ip ?? 'unknown'))
+      throw new HttpException(
+        'Thử sai quá nhiều lần, đợi 15 phút rồi thử lại',
+        HttpStatus.TOO_MANY_REQUESTS,
+      );
     const user = await this.prisma.adminUser.findUnique({
       where: { email: dto.email },
     });

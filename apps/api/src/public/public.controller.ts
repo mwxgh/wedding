@@ -49,6 +49,8 @@ const CHECKIN_MAX_BYTES = 8 * 1024 * 1024;
  * venue Wi-Fi share one public IP; a script is still stopped quickly.
  */
 const checkinLimiter = new RateLimiter(20, 60_000);
+/** Wishes per client IP and minute, same reasoning as check-ins. */
+const guestbookLimiter = new RateLimiter(20, 60_000);
 
 @Controller('public')
 export class PublicController {
@@ -160,7 +162,16 @@ export class PublicController {
   }
 
   @Post('guestbook')
-  async writeGuestbook(@Body() dto: GuestbookDto): Promise<OkResponse> {
+  async writeGuestbook(
+    @Req() req: Request,
+    @Body() dto: GuestbookDto,
+  ): Promise<OkResponse> {
+    if (!guestbookLimiter.hit(req.ip ?? 'unknown')) {
+      throw new HttpException(
+        'Bạn gửi nhanh quá, thử lại sau ít phút nhé',
+        HttpStatus.TOO_MANY_REQUESTS,
+      );
+    }
     const invitation = dto.invitationCode
       ? await this.prisma.invitation.findUnique({
           where: { code: dto.invitationCode },

@@ -66,7 +66,7 @@ export class EventDto extends EventTimingDto implements EventInput {
   @EnumField(Side) side: Side;
   @StringField({ minLength: 1, maxLength: 191 }) venueName: string;
   @StringField({ minLength: 1, maxLength: 191 }) address: string;
-  @UrlField({ optional: true }) mapUrl?: string;
+  @UrlField({ optional: true, nullable: true }) mapUrl?: string | null;
   @IntField({ optional: true }) sortOrder?: number;
 }
 export class UpdateEventDto extends PartialType(EventDto) {}
@@ -104,9 +104,10 @@ export class InvitationDto implements InvitationInput {
   @EnumField(Side) side: Side;
   @EnumField(Relation, { optional: true }) relation?: Relation;
   @IntField({ optional: true, min: 1, max: 50 }) maxGuests?: number;
-  @StringField({ optional: true, maxLength: 64 }) groupName?: string;
-  @PhoneField({ optional: true }) phone?: string;
-  @StringField({ optional: true }) note?: string;
+  @StringField({ optional: true, nullable: true, maxLength: 64 }) groupName?:
+    string | null;
+  @PhoneField({ optional: true, nullable: true }) phone?: string | null;
+  @StringField({ optional: true, nullable: true }) note?: string | null;
   @ClassField(() => GuestDto, { optional: true, each: true })
   guests?: GuestDto[];
   @UuidField({ version: '7', optional: true, each: true, uniqueItems: true })
@@ -148,10 +149,13 @@ export class GiftDto implements GiftInput {
   @StringField({ minLength: 1, maxLength: 191 }) giverName: string;
   @EnumField(GiftMethod) method: GiftMethod;
   @IntField({ optional: true, min: 0 }) amount?: number;
-  @StringField({ optional: true, maxLength: 191 }) description?: string;
+  @StringField({ optional: true, nullable: true, maxLength: 191 })
+  description?: string | null;
   @EnumField(Side, { optional: true, nullable: true }) side?: Side | null;
-  @UuidField({ version: '7', optional: true }) invitationId?: string;
-  @UuidField({ version: '7', optional: true }) eventId?: string;
+  @UuidField({ version: '7', optional: true, nullable: true }) invitationId?:
+    string | null;
+  @UuidField({ version: '7', optional: true, nullable: true }) eventId?:
+    string | null;
   @DateStringField({ optional: true }) receivedAt?: string;
 }
 export class UpdateGiftDto extends PartialType(GiftDto) {}
@@ -165,11 +169,12 @@ export class BudgetDto implements BudgetInput {
 export class ExpenseDto implements ExpenseInput {
   @EnumField(PlanCategory) category: PlanCategory;
   @StringField({ minLength: 1, maxLength: 191 }) name: string;
-  @StringField({ optional: true, maxLength: 191 }) vendor?: string;
+  @StringField({ optional: true, nullable: true, maxLength: 191 }) vendor?:
+    string | null;
   @IntField({ optional: true, min: 0 }) estimated?: number;
   @EnumField(Side, { optional: true }) side?: Side;
   @DateStringField({ optional: true, nullable: true }) dueDate?: string | null;
-  @StringField({ optional: true }) note?: string;
+  @StringField({ optional: true, nullable: true }) note?: string | null;
 }
 export class UpdateExpenseDto extends PartialType(ExpenseDto) {}
 
@@ -184,7 +189,7 @@ export class TaskDto implements TaskInput {
   @EnumField(PlanCategory, { optional: true }) category?: PlanCategory;
   @DateStringField({ optional: true, nullable: true }) dueDate?: string | null;
   @EnumField(Side, { optional: true, nullable: true }) assignee?: Side | null;
-  @StringField({ optional: true }) note?: string;
+  @StringField({ optional: true, nullable: true }) note?: string | null;
   @UuidField({ version: '7', optional: true, nullable: true })
   expenseId?: string | null;
   @BooleanField({ optional: true }) done?: boolean;
