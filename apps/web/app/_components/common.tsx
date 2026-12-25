@@ -11,6 +11,8 @@ import {
 import { Alert, AlertDescription } from '@repo/ui/components/alert';
 import { Badge } from '@repo/ui/components/badge';
 import { Field, FieldLabel } from '@repo/ui/components/field';
+import { AnimatedShinyText } from '@repo/ui/components/magicui/animated-shiny-text';
+import { DotPattern } from '@repo/ui/components/magicui/dot-pattern';
 import { cn } from '@repo/ui/lib/utils';
 
 import { RevealWords } from './Reveal';
@@ -28,17 +30,9 @@ export function Container({ className, ...props }: ComponentProps<'div'>) {
 export const unsplash = (id: string, w = 900) =>
   `https://images.unsplash.com/photo-${id}?w=${w}&q=60&auto=format&fit=crop`;
 
-/** Stock photos behind each section, blurred into a soft wash. */
+/** Stock photos for the cover and the footer. */
 export const BACKDROPS = {
   hero: '1583939003579-730e3918a45a',
-  countdown: '1525258946800-98cfd641d0de',
-  invitation: '1515934751635-c81c6bc9a2d8',
-  events: '1469371670807-013ccf25f16a',
-  album: '1460978812857-470ed1c77af0',
-  rsvp: '1522673607200-164d1b6ce486',
-  upload: '1465495976277-4387d4b0b4c6',
-  gift: '1606800052052-a08af7148866',
-  wishes: '1529636798458-92182e662485',
   footer: '1520854221256-17451cc331bf',
 };
 
@@ -74,15 +68,16 @@ export function Backdrop({ photo, dark }: { photo: string; dark?: boolean }) {
 
 export function Section({
   id,
-  photo,
-  dark,
+  tint,
+  dots,
   className,
   children,
 }: {
   id?: string;
-  /** Unsplash photo id for the blurred backdrop. */
-  photo?: string;
-  dark?: boolean;
+  /** A sand band instead of the cream page, to set sections apart. */
+  tint?: boolean;
+  /** Faint red dots fading out from the middle. */
+  dots?: boolean;
   className?: string;
   children: ReactNode;
 }) {
@@ -91,11 +86,19 @@ export function Section({
       id={id}
       className={cn(
         'relative isolate scroll-mt-4 py-20 sm:py-28',
-        dark && 'bg-foreground text-background',
+        tint && 'bg-secondary',
         className,
       )}
     >
-      {photo && <Backdrop photo={photo} dark={dark} />}
+      {dots && (
+        <DotPattern
+          width={22}
+          height={22}
+          className={`-z-10
+          [mask-image:radial-gradient(ellipse_at_center,white,transparent_70%)]
+          text-primary/25`}
+        />
+      )}
       <Container>{children}</Container>
     </section>
   );
@@ -116,11 +119,20 @@ export function SectionTitle({
     <div className="mb-12 flex flex-col items-center text-center sm:mb-16">
       <span
         className={cn(
-          'font-serif text-xl italic sm:text-2xl',
-          dark ? 'text-gold-light' : 'text-gold',
+          'rounded-full border px-4 py-1.5 font-serif text-lg italic sm:text-xl',
+          dark
+            ? 'border-gold-light/40 text-gold-light'
+            : 'border-primary/20 bg-card/70',
         )}
       >
-        {script}
+        {dark ? (
+          script
+        ) : (
+          // shine over the primary red; the text itself stays readable red
+          <AnimatedShinyText className="via-white/90 text-primary">
+            {script}
+          </AnimatedShinyText>
+        )}
       </span>
       <h2
         className={`mt-2 max-w-4xl font-serif text-5xl leading-[1.05] font-light
@@ -132,7 +144,7 @@ export function SectionTitle({
         aria-hidden
         className={cn(
           'mt-6 h-px w-16',
-          dark ? 'bg-gold-light/50' : 'bg-gold/50',
+          dark ? 'bg-gold-light/50' : 'bg-primary/40',
         )}
       />
     </div>

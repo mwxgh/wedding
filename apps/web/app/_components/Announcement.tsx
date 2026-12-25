@@ -1,8 +1,10 @@
+import { BorderBeam } from '@repo/ui/components/magicui/border-beam';
+
 import { dateParts, formatTime } from '../_lib/format';
 import { Reveal, RevealWords } from './Reveal';
 
 /**
- * The formal "báo hỷ" as a soft frosted card: the families, the announcement
+ * The formal "báo hỷ" as a card a red light circles: the families, the announcement
  * line, the couple, when and where; on personal pages the guest's invitation
  * follows as a rose card.
  */
@@ -34,10 +36,17 @@ export function Announcement({
     <article className="mx-auto max-w-4xl">
       <Reveal>
         <div
-          className={`rounded-[2.5rem] border border-white/60 bg-card/70 px-6
-            py-12 text-center shadow-[0_30px_80px_-40px_rgb(60_60_67/0.45)]
-            backdrop-blur-xl sm:px-14 sm:py-16`}
+          className={`relative rounded-[2.5rem] border border-primary/15 bg-card
+            px-6 py-12 text-center
+            shadow-[0_30px_80px_-40px_rgb(154_27_30/0.35)] sm:px-14 sm:py-16`}
         >
+          <BorderBeam
+            size={140}
+            duration={10}
+            borderWidth={1.5}
+            colorFrom="#9a1b1e"
+            colorTo="#e0ceaa"
+          />
           {hasFamilies && (
             <div className="grid grid-cols-2 gap-6 sm:gap-12">
               <Family label="Nhà trai" parents={groomParents} />

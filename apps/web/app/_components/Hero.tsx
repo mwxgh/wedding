@@ -10,6 +10,7 @@ import {
 } from 'motion/react';
 
 import { EnvelopeIntro } from '@repo/ui/components/envelope-intro';
+import { ShimmerButton } from '@repo/ui/components/magicui/shimmer-button';
 import { requestSoundPlay } from '@repo/ui/components/sound-toggle';
 
 import { dateParts } from '../_lib/format';
@@ -26,6 +27,7 @@ export function Hero({
   lunarDate,
   photo,
   recipient,
+  cta,
 }: {
   groomName: string;
   brideName: string;
@@ -37,6 +39,8 @@ export function Hero({
   photo?: string;
   /** Guest name shown on the cover (personal invitation pages). */
   recipient?: string;
+  /** The one call to action on the cover: an in-page anchor and its label. */
+  cta: { href: `#${string}`; label: string };
 }) {
   const reduce = !!useReducedMotion();
   // Load the photo in CORS mode: the WebGL album reuses this URL, and a cached
@@ -171,19 +175,20 @@ export function Hero({
             </p>
           </motion.div>
 
-          <motion.a
-            {...fadeIn(1.5)}
-            href="#dem-nguoc"
-            aria-label="Cuộn xuống"
-            className={`mt-10 flex h-12 w-7 justify-center rounded-full border
-              border-white/50 pt-2`}
-          >
-            <span
-              aria-hidden
-              className={`h-2.5 w-1 animate-[scroll-cue_2s_ease-in-out_infinite]
-                rounded-full bg-white motion-reduce:animate-none`}
-            />
-          </motion.a>
+          <motion.div {...fadeIn(1.5)} className="mt-10">
+            <ShimmerButton
+              type="button"
+              // a hash change jumps like a link and keeps the section in the URL
+              onClick={() => (window.location.hash = cta.href)}
+              background="var(--primary)"
+              shimmerColor="#f5d9a8"
+              className={`h-12 px-7 text-base font-medium shadow-lg
+                shadow-black/30 focus-visible:ring-2 focus-visible:ring-white
+                focus-visible:outline-none`}
+            >
+              {cta.label}
+            </ShimmerButton>
+          </motion.div>
         </div>
       </motion.div>
 
