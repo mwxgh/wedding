@@ -24,7 +24,7 @@ async function parse<T>(res: Response): Promise<T> {
   return body as T;
 }
 
-/** Fetch from a server component. Returns null when the API is unreachable or 404. */
+/** Fetch from a server component. Null on 404; any other failure throws. */
 export async function serverGet<T>(path: string): Promise<T | null> {
   try {
     const res = await fetch(`${SERVER_API_URL}${path}`, { cache: 'no-store' });
@@ -32,9 +32,13 @@ export async function serverGet<T>(path: string): Promise<T | null> {
     return await parse<T>(res);
   } catch (err) {
     console.error(`[api] GET ${path} failed:`, (err as Error).message);
-    return null;
+    throw err;
   }
 }
+
+/** Like `serverGet`, but null when the API fails too: for parts a page can do without. */
+export const serverGetOptional = <T>(path: string) =>
+  serverGet<T>(path).catch(() => null);
 
 /** Fetch from the browser. Pass `body` as an object (JSON) or FormData. */
 export async function clientFetch<T>(

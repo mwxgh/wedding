@@ -36,6 +36,8 @@ import { FormAlert, FormField } from './common';
 const PRESETS = [200_000, 500_000, 1_000_000, 2_000_000, 5_000_000];
 const POLL_MS = 3_000;
 const MIN_AMOUNT = 10_000;
+/** The api's cap (`GiftPaymentDto`). */
+const MAX_AMOUNT = 500_000_000;
 
 const FAMILY: Record<'GROOM' | 'BRIDE', string> = {
   GROOM: 'Nhà trai',
@@ -170,6 +172,10 @@ export function GiftBox({
     e.preventDefault();
     if (amount < MIN_AMOUNT) {
       setError(`Số tiền tối thiểu là ${formatVnd(MIN_AMOUNT)}`);
+      return;
+    }
+    if (amount > MAX_AMOUNT) {
+      setError(`Số tiền tối đa là ${formatVnd(MAX_AMOUNT)}`);
       return;
     }
     setError(null);
