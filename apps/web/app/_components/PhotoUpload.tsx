@@ -72,14 +72,11 @@ export function PhotoUpload({ invitationCode }: { invitationCode: string }) {
     >
       <CardContent className="sm:px-8 sm:py-2">
         <form onSubmit={submit} className="flex flex-col gap-4">
-          <FormField
-            label="Chọn ảnh (JPG, PNG, WEBP, HEIC)"
-            htmlFor="photo-files"
-          >
+          <FormField label="Chọn ảnh (JPG, PNG, WEBP)" htmlFor="photo-files">
             <Input
               id="photo-files"
               type="file"
-              accept="image/jpeg,image/png,image/webp,image/heic,image/heif"
+              accept="image/jpeg,image/png,image/webp"
               multiple
               className={`h-auto cursor-pointer border-dashed bg-muted/40 py-6
                 text-center file:mr-3 file:h-9 file:rounded-full file:bg-primary

@@ -98,7 +98,7 @@ export default function EventsPage() {
     const body: EventInput = {
       ...rest,
       ...timing,
-      mapUrl: rest.mapUrl || undefined,
+      mapUrl: rest.mapUrl || null,
     };
     try {
       await api(id ? `/admin/events/${id}` : '/admin/events', {

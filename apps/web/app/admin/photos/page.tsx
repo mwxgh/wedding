@@ -171,7 +171,7 @@ export default function PhotosAdminPage() {
                 id="upload-files"
                 type="file"
                 multiple
-                accept="image/jpeg,image/png,image/webp,image/heic,image/heif"
+                accept="image/jpeg,image/png,image/webp"
                 disabled={uploading}
                 onChange={(e) => upload(e.target.files)}
                 className={`h-auto border-0 bg-transparent px-0 shadow-none

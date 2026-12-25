@@ -28,6 +28,8 @@ import { dateParts } from '../../_lib/format';
 import { useAuth } from '../_lib/auth';
 import { countdown } from '../_lib/wedding-day';
 
+const GOOGLE_FLOW_KEY = 'wedding_google_flow';
+
 /** `?error=` codes from the Google callback (apps/api/src/auth/google.controller.ts) */
 const GOOGLE_ERRORS: Record<string, string> = {
   not_admin: 'Tài khoản Google này không phải admin.',
@@ -147,7 +149,10 @@ export default function LoginPage() {
     );
     const code = new URLSearchParams(window.location.search).get('error');
     if (token || code) window.history.replaceState(null, '', '/admin/login');
-    if (token) {
+    // Login CSRF: only take a token when this tab started the Google sign-in
+    const started = sessionStorage.getItem(GOOGLE_FLOW_KEY);
+    sessionStorage.removeItem(GOOGLE_FLOW_KEY);
+    if (token && started) {
       login(token);
       setNewToken(token);
       return;
@@ -187,6 +192,7 @@ export default function LoginPage() {
   const googleButton = google && (
     <a
       href={`${PUBLIC_API_URL}/admin/auth/google`}
+      onClick={() => sessionStorage.setItem(GOOGLE_FLOW_KEY, '1')}
       className={buttonVariants({
         variant: 'outline',
         size: 'lg',

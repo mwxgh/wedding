@@ -137,7 +137,7 @@ export function TasksTab({
       dueDate: fromDateInput(f.dueDate),
       assignee: f.assignee || null,
       expenseId: f.expenseId || null,
-      note: f.note || undefined,
+      note: f.note || null,
     };
     try {
       await api(id ? `/admin/plan/tasks/${id}` : '/admin/plan/tasks', {

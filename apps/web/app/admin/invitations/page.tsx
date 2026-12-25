@@ -59,7 +59,8 @@ import { useAdminData, useAuth } from '../_lib/auth';
 import { invitationSheets } from '../_lib/exports';
 import { ErrorAlert, FormDialog, ListSkeleton, PageHeader } from '../_lib/ui';
 
-type GuestForm = { name: string; isChild: boolean };
+// dietaryNote has no input but is kept: saving recreates every guest
+type GuestForm = { name: string; isChild: boolean; dietaryNote?: string };
 
 interface FormState {
   id?: string;
@@ -97,7 +98,11 @@ const toForm = (inv: AdminInvitation): FormState => ({
   groupName: inv.groupName ?? '',
   phone: inv.phone ?? '',
   note: inv.note ?? '',
-  guests: inv.guests.map((g) => ({ name: g.name, isChild: g.isChild })),
+  guests: inv.guests.map((g) => ({
+    name: g.name,
+    isChild: g.isChild,
+    dietaryNote: g.dietaryNote ?? undefined,
+  })),
   eventIds: inv.events.map((e) => e.eventId),
   tables: Object.fromEntries(
     inv.events.map((e) => [e.eventId, e.tableId ?? '']),
@@ -222,15 +227,17 @@ export default function InvitationsPage() {
     const { id, tables, ...rest } = form;
     const body: InvitationInput = {
       ...rest,
-      groupName: rest.groupName.trim() || undefined,
-      phone: rest.phone || undefined,
-      note: rest.note || undefined,
+      groupName: rest.groupName.trim() || null,
+      phone: rest.phone || null,
+      note: rest.note || null,
     };
     try {
       const saved = await api<AdminInvitation>(
         id ? `/admin/invitations/${id}` : '/admin/invitations',
         { method: id ? 'PATCH' : 'POST', body },
       );
+      // a retry after a failed seat update must PATCH, not create a second invitation
+      if (!id) setForm((f) => f && { ...f, id: saved.id });
       // Table seating is stored per invitation + event
       await Promise.all(
         form.eventIds.map((eventId) => {

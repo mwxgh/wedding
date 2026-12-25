@@ -7,7 +7,7 @@ import type {
 import { SoundToggle } from '@repo/ui/components/sound-toggle';
 import { formatLunarDate, weddingStart } from '@repo/utils';
 
-import { serverGet } from '../_lib/api';
+import { serverGetOptional } from '../_lib/api';
 import { dateParts } from '../_lib/format';
 import { Announcement } from './Announcement';
 import { Countdown } from './Countdown';
@@ -36,9 +36,9 @@ export async function WeddingPage({
   invitation?: PublicInvitation;
 }) {
   const [wedding, guestbook, gallery] = await Promise.all([
-    serverGet<PublicWedding>('/public/wedding'),
-    serverGet<PublicGuestbookEntry[]>('/public/guestbook'),
-    serverGet<PublicGallery>('/public/photos'),
+    serverGetOptional<PublicWedding>('/public/wedding'),
+    serverGetOptional<PublicGuestbookEntry[]>('/public/guestbook'),
+    serverGetOptional<PublicGallery>('/public/photos'),
   ]);
 
   const info = wedding?.info;

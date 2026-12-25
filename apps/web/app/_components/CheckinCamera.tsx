@@ -138,7 +138,11 @@ export function CheckinCamera({ couple }: { couple?: string }) {
     const v = video.current;
     if (!v || !v.videoWidth) return;
     setFlash((n) => n + 1);
-    keep(await squareJpeg(v, v.videoWidth, v.videoHeight, facing === 'user'));
+    try {
+      keep(await squareJpeg(v, v.videoWidth, v.videoHeight, facing === 'user'));
+    } catch {
+      setError('Không chụp được ảnh, bạn thử lại nhé.');
+    }
   }
 
   async function pick(file: File | undefined) {

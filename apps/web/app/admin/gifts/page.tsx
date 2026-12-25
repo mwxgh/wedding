@@ -139,9 +139,9 @@ export default function GiftsPage() {
     // bank-confirmed fields of a payOS gift are not sent at all
     const body: Partial<GiftInput> = {
       giverName: rest.giverName,
-      description: rest.description || undefined,
-      invitationId: rest.invitationId || undefined,
-      eventId: rest.eventId || undefined,
+      description: rest.description || null,
+      invitationId: rest.invitationId || null,
+      eventId: rest.eventId || null,
       ...(locked
         ? {}
         : {
@@ -587,7 +587,7 @@ export default function GiftsPage() {
               <Input
                 type="number"
                 min={0}
-                step={1000}
+                step={1}
                 value={form.amount}
                 disabled={locked}
                 onChange={(e) => set({ amount: e.target.value })}

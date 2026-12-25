@@ -195,11 +195,11 @@ export function ExpensesTab({
     const body: ExpenseInput = {
       category: f.category,
       name: f.name,
-      vendor: f.vendor || undefined,
+      vendor: f.vendor || null,
       estimated: f.estimated ? Number(f.estimated) : 0,
       side: f.side,
       dueDate: fromDateInput(f.dueDate),
-      note: f.note || undefined,
+      note: f.note || null,
     };
     try {
       await api(id ? `/admin/plan/expenses/${id}` : '/admin/plan/expenses', {

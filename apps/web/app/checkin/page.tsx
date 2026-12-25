@@ -4,7 +4,7 @@ import { connection } from 'next/server';
 import type { PublicWedding } from '@repo/types';
 
 import { CheckinCamera } from '../_components/CheckinCamera';
-import { serverGet } from '../_lib/api';
+import { serverGetOptional } from '../_lib/api';
 
 export const metadata: Metadata = {
   title: 'Check-in đám cưới',
@@ -16,7 +16,7 @@ export const viewport: Viewport = { themeColor: '#141012' };
 
 export default async function CheckinPage() {
   await connection();
-  const wedding = await serverGet<PublicWedding>('/public/wedding');
+  const wedding = await serverGetOptional<PublicWedding>('/public/wedding');
   const info = wedding?.info;
   return (
     <CheckinCamera
