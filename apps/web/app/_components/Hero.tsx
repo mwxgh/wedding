@@ -47,6 +47,13 @@ export function Hero({
   // no-CORS copy would make its CORS check fail. Hosts without CORS headers
   // fail this load, so retry once as a plain image.
   const [corsPhoto, setCorsPhoto] = useState(true);
+  const img = useRef<HTMLImageElement>(null);
+  // The server-rendered image can fail before hydration, when onError is not
+  // attached yet: check once after mount and fall back the same way
+  useEffect(() => {
+    const el = img.current;
+    if (el?.complete && el.naturalWidth === 0) setCorsPhoto(false);
+  }, []);
   const [opened, setOpened] = useState(false);
   const onOpened = useCallback(() => setOpened(true), []);
 
@@ -98,6 +105,7 @@ export function Hero({
       >
         <motion.img
           key={corsPhoto ? 'cors' : 'plain'}
+          ref={img}
           // no album photo yet: a stock photo keeps the cover from being empty
           src={photo ?? unsplash(BACKDROPS.hero, 1800)}
           crossOrigin={corsPhoto ? 'anonymous' : undefined}
@@ -122,8 +130,9 @@ export function Hero({
       </motion.div>
 
       <motion.div
+        // phones: room at the bottom so the wish popup never covers the button
         className={`flex h-full flex-col items-center justify-between px-5 pt-8
-          pb-10 text-center sm:px-8 lg:pb-14`}
+          pb-32 text-center sm:px-8 sm:pb-10 lg:pb-14`}
         style={reduce ? undefined : { y: textY, opacity: fade }}
       >
         <motion.p
