@@ -1,6 +1,7 @@
 @import 'tailwindcss';
 @import 'tw-animate-css';
 @import 'shadcn/tailwind.css';
+@import './magicui.css';
 
 /* Scan this package and every app for class names */
 @source '../**/*.{ts,tsx}';
@@ -62,7 +63,16 @@
    an element with data-theme="invite" is mounted (the guest pages). */
 :root:has([data-theme='invite']) {
   --radius: 1.25rem;
-  --background: #faf7f0;
+  /* monngonnholau-rs storefront: its logo red on cream (all text pairs >= 4.5:1) */
+  --background: #fbf5ec;
+  --card: #fffcf7;
+  --popover: #fffcf7;
+  --primary: #9a1b1e;
+  --ring: #9a1b1e;
+  --secondary: #f1e6d8;
+  --muted: #f1e6d8;
+  --accent: #ecdfce;
+  --border: #e6d9c6;
   --rose-deep: #3c3c43;
 }
 
@@ -202,21 +212,6 @@ body:has([data-theme='admin']) {
   h2,
   h3 {
     text-wrap: balance;
-  }
-}
-
-/* Hearts drifting up the invitation backdrop */
-@keyframes scroll-cue {
-  0% {
-    transform: translateY(0);
-    opacity: 0;
-  }
-  30% {
-    opacity: 1;
-  }
-  100% {
-    transform: translateY(1rem);
-    opacity: 0;
   }
 }
 

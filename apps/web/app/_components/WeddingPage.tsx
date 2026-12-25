@@ -87,22 +87,27 @@ export async function WeddingPage({
           lunarDate={lunarDate}
           photo={photos[0]?.url}
           recipient={invitation?.name}
+          cta={
+            invitation && invitation.events.length > 0
+              ? { href: '#rsvp', label: 'Xác nhận tham dự' }
+              : { href: '#thiep-moi', label: 'Xem thiệp mời' }
+          }
         />
 
         <Marquee
           items={[couple, `${day} . ${month} . ${year}`, 'Save the date']}
-          className={`bg-accent py-4 font-serif text-2xl text-accent-foreground
-            italic`}
+          className={`bg-primary py-4 font-serif text-2xl
+            text-primary-foreground italic`}
         />
 
         {start.getTime() > Date.now() && (
-          <Section id="dem-nguoc" photo={BACKDROPS.countdown}>
+          <Section id="dem-nguoc" dots>
             <SectionTitle script="Đếm ngược" title="Tới ngày chung đôi" />
             <Countdown target={start.toISOString()} />
           </Section>
         )}
 
-        <Section id="thiep-moi" photo={BACKDROPS.invitation}>
+        <Section id="thiep-moi" tint>
           <SectionTitle script="Báo hỷ" title="Thiệp mời" />
           <Announcement
             groomName={info.groomName}
@@ -117,7 +122,7 @@ export async function WeddingPage({
         </Section>
 
         {events.length > 0 && (
-          <Section id="lich-trinh" photo={BACKDROPS.events}>
+          <Section id="lich-trinh">
             <SectionTitle script="Hôn lễ" title="Thời gian & địa điểm" />
             <ol className="mx-auto grid max-w-5xl gap-6 md:grid-cols-2">
               {events.map((e, i) => (
@@ -132,14 +137,14 @@ export async function WeddingPage({
         )}
 
         {photos.length > 0 && (
-          <Section photo={BACKDROPS.album}>
+          <Section tint>
             <SectionTitle script="Album" title="Khoảnh khắc của chúng mình" />
             <Gallery photos={photos} />
           </Section>
         )}
 
         {invitation && invitation.events.length > 0 && (
-          <Section id="rsvp" photo={BACKDROPS.rsvp}>
+          <Section id="rsvp" dots>
             <SectionTitle script="Xác nhận tham dự" title="Bạn sẽ đến chứ?" />
             <Reveal>
               <RsvpForm invitation={invitation} />
@@ -148,7 +153,7 @@ export async function WeddingPage({
         )}
 
         {invitation && (
-          <Section photo={BACKDROPS.upload}>
+          <Section tint>
             <SectionTitle script="Chia sẻ" title="Gửi ảnh của bạn" />
             <Reveal>
               <PhotoUpload invitationCode={invitation.code} />
@@ -157,7 +162,7 @@ export async function WeddingPage({
         )}
 
         {wedding.giftChannels.length > 0 && (
-          <Section photo={BACKDROPS.gift}>
+          <Section>
             <SectionTitle script="Mừng cưới" title="Hộp mừng cưới" />
             <Reveal>
               <GiftBox
@@ -170,7 +175,7 @@ export async function WeddingPage({
           </Section>
         )}
 
-        <Section id="loi-chuc" photo={BACKDROPS.wishes}>
+        <Section id="loi-chuc" tint dots>
           <SectionTitle
             script="Sổ lưu bút"
             title="Lời chúc gửi đôi uyên ương"
