@@ -22,5 +22,10 @@ api.{$DOMAIN} {
 }
 
 s3.{$DOMAIN} {
+	# The site loads photos with crossOrigin (cover, WebGL album); RustFS sends no CORS headers
+	header {
+		defer
+		Access-Control-Allow-Origin https://{$DOMAIN}
+	}
 	reverse_proxy rustfs:9000
 }
