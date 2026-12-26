@@ -22,7 +22,7 @@ export function Countdown({ target }: { target: string }) {
 
   // same-size placeholder until mounted, so the page does not jump
   if (now === null) {
-    return <div aria-hidden className="h-[124px] sm:h-[152px]" />;
+    return <div aria-hidden className="h-[148px] sm:h-[176px]" />;
   }
   let diff = Math.max(0, new Date(target).getTime() - now);
   if (diff === 0) return null;
@@ -54,12 +54,15 @@ export function Countdown({ target }: { target: string }) {
               value={value}
               places={value >= 100 ? [100, 10, 1] : [10, 1]}
               fontSize={44}
+              // room between stacked digits: old-style figures hang below the line
+              padding={24}
               gap={2}
               horizontalPadding={4}
               textColor="var(--foreground)"
               fontWeight={300}
-              gradientFrom="transparent"
-              gradientHeight={8}
+              // fade the next digit peeking past the edge into the tile colour
+              gradientFrom="var(--card)"
+              gradientHeight={14}
               counterStyle={{ fontFamily: 'var(--font-playfair), serif' }}
             />
             <span className="font-serif text-base text-gold italic sm:text-lg">
