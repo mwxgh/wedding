@@ -76,3 +76,52 @@ export function LotusDivider({ className }: { className?: string }) {
     </span>
   );
 }
+
+/** Gold corner flourishes for a framed card; the parent must be `relative`. */
+export function Corners({ className }: { className?: string }) {
+  const corner = (pos: string) => (
+    <svg
+      key={pos}
+      viewBox="0 0 40 40"
+      className={cn('absolute size-10 sm:size-14', pos)}
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.2"
+      strokeLinecap="round"
+    >
+      <path d="M3 37V12a9 9 0 0 1 9-9h25" />
+      <path d="M9 30V15a6 6 0 0 1 6-6h15" />
+      <circle cx="9" cy="9" r="1.6" fill="currentColor" stroke="none" />
+    </svg>
+  );
+  return (
+    <span
+      aria-hidden
+      className={cn(
+        'pointer-events-none absolute inset-0 text-gold',
+        className,
+      )}
+    >
+      {corner('top-5 left-5 sm:top-7 sm:left-7')}
+      {corner('top-5 right-5 rotate-90 sm:top-7 sm:right-7')}
+      {corner('right-5 bottom-5 rotate-180 sm:right-7 sm:bottom-7')}
+      {corner('bottom-5 left-5 -rotate-90 sm:bottom-7 sm:left-7')}
+    </span>
+  );
+}
+
+/** A large faint 囍 behind a section's content; the parent must be `relative isolate`. */
+export function SongHyWatermark({ className }: { className?: string }) {
+  return (
+    <span
+      aria-hidden
+      className={cn(
+        `pointer-events-none absolute inset-0 -z-10 flex items-center
+        justify-center overflow-hidden`,
+        className,
+      )}
+    >
+      <SongHy className="text-[min(80vw,34rem)]" />
+    </span>
+  );
+}

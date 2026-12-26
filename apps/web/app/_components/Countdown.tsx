@@ -45,8 +45,10 @@ export function Countdown({ target }: { target: string }) {
           <div
             key={label}
             aria-hidden
+            // solid cream tiles: the section behind is the red band
             className={`flex flex-col items-center gap-2 rounded-3xl border
-            border-white/60 bg-card/70 px-1 py-5 backdrop-blur-xl sm:py-7`}
+            border-gold-light/70 bg-card px-1 py-5 text-foreground
+            shadow-[0_18px_40px_-24px_rgb(0_0_0/0.5)] sm:py-7`}
           >
             <Counter
               value={value}

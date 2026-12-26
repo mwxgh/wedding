@@ -1,6 +1,6 @@
 import { dateParts, formatTime } from '../_lib/format';
 import { Reveal, RevealWords } from './Reveal';
-import { Monogram } from './ornaments';
+import { Corners, Monogram, SongHyWatermark } from './ornaments';
 
 /**
  * The formal "báo hỷ" as a framed card under the couple's seal: the families, the announcement
@@ -35,8 +35,8 @@ export function Announcement({
     <article className="mx-auto max-w-4xl">
       <Reveal>
         <div
-          className={`relative rounded-[2.5rem] border border-primary/15 bg-card
-            px-6 py-12 text-center
+          className={`relative isolate overflow-hidden rounded-[2.5rem] border
+            border-primary/15 bg-card px-6 py-12 text-center
             shadow-[0_30px_80px_-40px_rgb(154_27_30/0.35)] sm:px-14 sm:py-16`}
         >
           {/* gold hairline frame inset from the edge, as on printed cards */}
@@ -45,6 +45,8 @@ export function Announcement({
             className={`pointer-events-none absolute inset-3 rounded-[2rem]
               border border-gold/35 sm:inset-4`}
           />
+          <Corners />
+          <SongHyWatermark className="text-primary/[0.04]" />
           <Monogram
             groomName={groomName}
             brideName={brideName}

@@ -96,37 +96,48 @@ export function Hero({
     <header
       ref={ref}
       className={`relative isolate h-svh min-h-[36rem] overflow-hidden
-        bg-foreground text-background`}
+        bg-primary text-background`}
     >
-      <motion.div
-        className="absolute inset-0 -z-10"
-        style={reduce ? undefined : { y: photoY }}
+      {/* the photo sits in a red card frame, like the face of a printed invitation */}
+      <div
+        className={`absolute inset-2.5 -z-10 overflow-hidden rounded-[1.75rem]
+          bg-foreground sm:inset-4 sm:rounded-[2.25rem]`}
       >
-        <motion.img
-          key={corsPhoto ? 'cors' : 'plain'}
-          ref={img}
-          // no album photo yet: a stock photo keeps the cover from being empty
-          src={photo ?? unsplash(BACKDROPS.hero, 1800)}
-          crossOrigin={corsPhoto ? 'anonymous' : undefined}
-          onError={() => setCorsPhoto(false)}
-          // the likely LCP image of the page
-          fetchPriority="high"
-          decoding="async"
-          alt={photo ? `Ảnh cưới của ${groomName} và ${brideName}` : ''}
-          className="size-full object-cover"
-          initial={false}
-          animate={{
-            scale: show ? 1 : 1.12,
-            filter: show ? 'blur(0px)' : 'blur(12px)',
-          }}
-          transition={{ duration: reduce ? 0 : 2.8, ease: EASE }}
-        />
-        <div
+        <motion.div
+          className="absolute inset-0"
+          style={reduce ? undefined : { y: photoY }}
+        >
+          <motion.img
+            key={corsPhoto ? 'cors' : 'plain'}
+            ref={img}
+            // no album photo yet: a stock photo keeps the cover from being empty
+            src={photo ?? unsplash(BACKDROPS.hero, 1800)}
+            crossOrigin={corsPhoto ? 'anonymous' : undefined}
+            onError={() => setCorsPhoto(false)}
+            // the likely LCP image of the page
+            fetchPriority="high"
+            decoding="async"
+            alt={photo ? `Ảnh cưới của ${groomName} và ${brideName}` : ''}
+            className="size-full object-cover"
+            initial={false}
+            animate={{
+              scale: show ? 1 : 1.12,
+              filter: show ? 'blur(0px)' : 'blur(12px)',
+            }}
+            transition={{ duration: reduce ? 0 : 2.8, ease: EASE }}
+          />
+          <div
+            aria-hidden
+            className={`absolute inset-0 bg-gradient-to-b from-foreground/40
+              via-foreground/20 to-foreground/85`}
+          />
+        </motion.div>
+        <span
           aria-hidden
-          className={`absolute inset-0 bg-gradient-to-b from-foreground/40
-            via-foreground/20 to-foreground/85`}
+          className={`absolute inset-3 rounded-[1.4rem] border
+            border-gold-light/45 sm:inset-5 sm:rounded-[1.75rem]`}
         />
-      </motion.div>
+      </div>
 
       <motion.div
         // phones: room at the bottom so the wish popup never covers the button
@@ -134,18 +145,21 @@ export function Hero({
           pb-32 text-center sm:px-8 sm:pb-10 lg:pb-14`}
         style={reduce ? undefined : { y: textY, opacity: fade }}
       >
-        <motion.p
-          {...fadeIn(0.2)}
-          className={`rounded-full border border-white/30 bg-white/10 px-5 py-2
-            font-serif text-lg italic backdrop-blur-md`}
+        <motion.div
+          {...fadeIn(0)}
+          className="mt-4 flex flex-col items-center gap-4"
         >
-          {recipient ? `Thân mời ${recipient}` : 'Save the date'}
-        </motion.p>
+          <Monogram groomName={groomName} brideName={brideName} />
+          <motion.p
+            {...fadeIn(0.2)}
+            className={`rounded-full border border-white/30 bg-white/10 px-5
+              py-2 font-serif text-lg italic backdrop-blur-md`}
+          >
+            {recipient ? `Thân mời ${recipient}` : 'Save the date'}
+          </motion.p>
+        </motion.div>
 
         <div className="flex flex-col items-center">
-          <motion.div {...fadeIn(0)} className="mb-6">
-            <Monogram groomName={groomName} brideName={brideName} />
-          </motion.div>
           <div
             role="heading"
             aria-level={1}

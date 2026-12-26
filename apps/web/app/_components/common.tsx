@@ -14,7 +14,7 @@ import { Field, FieldLabel } from '@repo/ui/components/field';
 import { cn } from '@repo/ui/lib/utils';
 
 import { RevealWords } from './Reveal';
-import { LotusDivider } from './ornaments';
+import { LotusDivider, SongHyWatermark } from './ornaments';
 
 export function Container({ className, ...props }: ComponentProps<'div'>) {
   return (
@@ -29,51 +29,23 @@ export function Container({ className, ...props }: ComponentProps<'div'>) {
 export const unsplash = (id: string, w = 900) =>
   `https://images.unsplash.com/photo-${id}?w=${w}&q=60&auto=format&fit=crop`;
 
-/** Stock photos for the cover and the footer. */
+/** Stock photo for the cover until an album photo exists. */
 export const BACKDROPS = {
   hero: '1583939003579-730e3918a45a',
-  footer: '1520854221256-17451cc331bf',
 };
-
-/**
- * A softly blurred photo behind its (relative, isolated) parent, washed with the page
- * colour and fading into it at the top and bottom so sections blend together.
- */
-export function Backdrop({ photo, dark }: { photo: string; dark?: boolean }) {
-  return (
-    <div
-      aria-hidden
-      className="pointer-events-none absolute inset-0 -z-10 overflow-hidden"
-    >
-      {/* eslint-disable-next-line @next/next/no-img-element -- decorative stock photo */}
-      <img
-        src={unsplash(photo, 1400)}
-        alt=""
-        loading="lazy"
-        decoding="async"
-        className="size-full scale-105 object-cover blur-[2px]"
-      />
-      <div
-        className={cn(
-          'absolute inset-0 bg-gradient-to-b',
-          dark
-            ? 'from-foreground/90 via-foreground/55 to-foreground/90'
-            : 'from-background/90 via-background/40 to-background/90',
-        )}
-      />
-    </div>
-  );
-}
 
 export function Section({
   id,
   tint,
+  red,
   className,
   children,
 }: {
   id?: string;
   /** A sand band instead of the cream page, to set sections apart. */
   tint?: boolean;
+  /** A red band with a faint 囍, for the moments that should stand out. */
+  red?: boolean;
   className?: string;
   children: ReactNode;
 }) {
@@ -83,9 +55,11 @@ export function Section({
       className={cn(
         'relative isolate scroll-mt-4 py-20 sm:py-28',
         tint && 'bg-secondary',
+        red && 'bg-primary text-primary-foreground',
         className,
       )}
     >
+      {red && <SongHyWatermark className="text-primary-foreground/[0.06]" />}
       <Container>{children}</Container>
     </section>
   );
