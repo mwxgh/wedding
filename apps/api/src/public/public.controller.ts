@@ -5,6 +5,7 @@ import {
   Body,
   Controller,
   Get,
+  HttpCode,
   HttpException,
   HttpStatus,
   type MessageEvent,
@@ -66,7 +67,10 @@ export class PublicController {
   @Get('wedding')
   async wedding(): Promise<PublicWeddingData> {
     const [info, events] = await Promise.all([
-      this.prisma.weddingInfo.findUnique({ where: { id: 1 } }),
+      this.prisma.weddingInfo.findUnique({
+        where: { id: 1 },
+        omit: { budget: true },
+      }),
       this.prisma.event.findMany({
         orderBy: [{ sortOrder: 'asc' }, { startAt: 'asc' }],
       }),
@@ -77,17 +81,12 @@ export class PublicController {
   @Get('invitations/:code')
   async invitation(@Param('code') code: string): Promise<PublicInvitationData> {
     const invitation = await this.findInvitation(code);
-    if (!invitation.openedAt) {
-      await this.prisma.invitation.update({
-        where: { id: invitation.id },
-        data: { openedAt: new Date() },
-      });
-    }
     return {
       code: invitation.code,
       name: invitation.name,
       side: invitation.side,
       maxGuests: invitation.maxGuests,
+      showGift: invitation.showGift,
       guests: invitation.guests.map((g) => ({
         name: g.name,
         isChild: g.isChild,
@@ -103,6 +102,19 @@ export class PublicController {
         table: ie.table?.name ?? null,
       })),
     };
+  }
+
+  /**
+   * Called by the guest's browser once the page is open. Reading the
+   * invitation does not count: Zalo and Facebook fetch it for link previews.
+   */
+  @Post('invitations/:code/opened')
+  @HttpCode(204)
+  async opened(@Param('code') code: string): Promise<void> {
+    await this.prisma.invitation.updateMany({
+      where: { code, openedAt: null },
+      data: { openedAt: new Date() },
+    });
   }
 
   @Post('invitations/:code/rsvp')

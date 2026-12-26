@@ -61,6 +61,8 @@ export interface WeddingInfoInput {
   weddingDate?: string;
   story?: string;
   coverPhotoKey?: string;
+  /** Blocks split by a blank line; each block's first line is the question. */
+  guestInfo?: string | null;
 }
 
 /** Event time relative to the wedding day (see `schedule.ts`). */
@@ -112,6 +114,7 @@ export interface InvitationInput {
   groupName?: string | null;
   phone?: string | null;
   note?: string | null;
+  showGift?: boolean;
   guests?: GuestInput[];
   eventIds?: string[];
 }

@@ -12,6 +12,8 @@ export interface WeddingInfo {
   weddingDate: string
   story: string | null
   coverPhotoKey: string | null
+  /** "Thông tin cho khách": blocks split by a blank line, first line = question */
+  guestInfo: string | null
   /** Total wedding budget target, VND */
   budget: string | null
   updatedAt: string
@@ -49,6 +51,8 @@ export interface Invitation {
   groupName: string | null
   phone: string | null
   note: string | null
+  /** Off hides the online gift box on this guest's page (e.g. older relatives) */
+  showGift: boolean
   openedAt: string | null
   createdAt: string
   guests?: LimitDepth<Guest, 2>[]

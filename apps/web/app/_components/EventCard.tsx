@@ -1,12 +1,26 @@
-import type { EventJson } from '@repo/types';
-import SpotlightCard from '@repo/ui/components/reactbits/spotlight-card';
-import { formatLunarDate } from '@repo/utils';
+import { CalendarPlusIcon } from 'lucide-react';
 
+import type { EventJson } from '@repo/types';
+import { buttonVariants } from '@repo/ui/components/button';
+import SpotlightCard from '@repo/ui/components/reactbits/spotlight-card';
+import { formatLunarDate, googleCalendarUrl } from '@repo/utils';
+
+import { calendarEvent } from '../_lib/calendar';
 import { SIDE_LABEL, formatDate, formatTime } from '../_lib/format';
 import { MapDialog } from './MapDialog';
 
 /** One event as a card a soft red light follows: time, what and where, and the map. */
-export function EventCard({ event }: { event: EventJson }) {
+export function EventCard({
+  event,
+  couple,
+}: {
+  event: EventJson;
+  couple: { groomName: string; brideName: string };
+}) {
+  const outline = buttonVariants({
+    variant: 'outline',
+    className: 'max-sm:h-11',
+  });
   return (
     <SpotlightCard
       theme="light"
@@ -38,12 +52,24 @@ export function EventCard({ event }: { event: EventJson }) {
         </p>
         <p className="mt-4 font-medium">{event.venueName}</p>
         <p className="flex-1 text-muted-foreground">{event.address}</p>
-        {/* the address alone is enough to show the map */}
-        {event.address && (
-          <div className="mt-6">
-            <MapDialog venue={event} title={event.name} />
-          </div>
-        )}
+        <div className="mt-6 flex flex-wrap gap-2">
+          {/* the address alone is enough to show the map */}
+          {event.address && <MapDialog venue={event} title={event.name} />}
+          <a
+            href={googleCalendarUrl(calendarEvent(event, couple))}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={outline}
+          >
+            <CalendarPlusIcon data-icon="inline-start" aria-hidden />
+            Google Calendar
+          </a>
+          {/* iPhone and Outlook open the .ics straight into their calendar */}
+          <a href={`/calendar/${event.id}`} className={outline}>
+            <CalendarPlusIcon data-icon="inline-start" aria-hidden />
+            Lịch iPhone / Outlook
+          </a>
+        </div>
       </article>
     </SpotlightCard>
   );

@@ -14,8 +14,10 @@ import { Countdown } from './Countdown';
 import { EventCard } from './EventCard';
 import { Gallery } from './Gallery';
 import { GiftBox } from './GiftBox';
+import { GuestInfo, parseGuestInfo } from './GuestInfo';
 import { Guestbook } from './Guestbook';
 import { Hero } from './Hero';
+import { MarkOpened } from './MarkOpened';
 import { PhotoUpload } from './PhotoUpload';
 import { Reveal } from './Reveal';
 import { RsvpForm } from './RsvpForm';
@@ -80,6 +82,7 @@ export async function WeddingPage({
     <div data-theme="invite" className="min-h-dvh bg-background">
       <main className="relative w-full overflow-x-clip">
         <SoundToggle src="/music/canon-in-d.mp3" />
+        {invitation && <MarkOpened code={invitation.code} />}
         <Hero
           groomName={info.groomName}
           brideName={info.brideName}
@@ -128,7 +131,7 @@ export async function WeddingPage({
               {events.map((e, i) => (
                 <li key={e.id}>
                   <Reveal delay={(i % 2) * 0.12} className="h-full">
-                    <EventCard event={e} />
+                    <EventCard event={e} couple={info} />
                   </Reveal>
                 </li>
               ))}
@@ -136,15 +139,22 @@ export async function WeddingPage({
           </Section>
         )}
 
+        {info.guestInfo && parseGuestInfo(info.guestInfo).length > 0 && (
+          <Section id="thong-tin" tint>
+            <SectionTitle script="Lưu ý nhỏ" title="Thông tin cho khách" />
+            <GuestInfo text={info.guestInfo} />
+          </Section>
+        )}
+
         {photos.length > 0 && (
-          <Section tint>
+          <Section>
             <SectionTitle script="Album" title="Khoảnh khắc của chúng mình" />
             <Gallery photos={photos} />
           </Section>
         )}
 
         {invitation && invitation.events.length > 0 && (
-          <Section id="rsvp" dots>
+          <Section id="rsvp" tint dots>
             <SectionTitle script="Xác nhận tham dự" title="Bạn sẽ đến chứ?" />
             <Reveal>
               <RsvpForm invitation={invitation} />
@@ -153,7 +163,7 @@ export async function WeddingPage({
         )}
 
         {invitation && (
-          <Section tint>
+          <Section>
             <SectionTitle script="Chia sẻ" title="Gửi ảnh của bạn" />
             <Reveal>
               <PhotoUpload invitationCode={invitation.code} />
@@ -161,9 +171,16 @@ export async function WeddingPage({
           </Section>
         )}
 
-        {wedding.giftChannels.length > 0 && (
-          <Section>
-            <SectionTitle script="Mừng cưới" title="Hộp mừng cưới" />
+        {wedding.giftChannels.length > 0 && invitation?.showGift !== false && (
+          <Section tint>
+            <SectionTitle script="Gửi yêu thương" title="Hộp mừng cưới" />
+            <p
+              className={`mx-auto -mt-6 mb-12 max-w-xl text-center text-pretty
+              text-muted-foreground sm:-mt-10`}
+            >
+              Sự hiện diện của bạn là món quà lớn nhất với chúng mình. Nếu ở xa
+              chưa thể đến chung vui, bạn có thể gửi chút yêu thương tại đây.
+            </p>
             <Reveal>
               <GiftBox
                 channels={wedding.giftChannels}
@@ -175,7 +192,7 @@ export async function WeddingPage({
           </Section>
         )}
 
-        <Section id="loi-chuc" tint dots>
+        <Section id="loi-chuc" dots>
           <SectionTitle
             script="Sổ lưu bút"
             title="Lời chúc gửi đôi uyên ương"

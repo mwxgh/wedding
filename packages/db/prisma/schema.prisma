@@ -90,6 +90,8 @@ model WeddingInfo {
   weddingDate   DateTime @map("wedding_date") @db.Timestamptz(3)
   story         String?
   coverPhotoKey String?  @map("cover_photo_key")
+  /// "Thông tin cho khách": blocks split by a blank line, first line = question
+  guestInfo     String?  @map("guest_info")
   /// Total wedding budget target, VND
   budget        BigInt?
   updatedAt     DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
@@ -131,6 +133,8 @@ model Invitation {
   groupName String?           @map("group_name") @db.VarChar(64)
   phone     String?
   note      String?
+  /// Off hides the online gift box on this guest's page (e.g. older relatives)
+  showGift  Boolean           @default(true) @map("show_gift")
   openedAt  DateTime?         @map("opened_at") @db.Timestamptz(3)
   createdAt DateTime          @default(now()) @map("created_at") @db.Timestamptz(3)
   guests    Guest[]
