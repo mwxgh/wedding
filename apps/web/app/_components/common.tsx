@@ -11,11 +11,10 @@ import {
 import { Alert, AlertDescription } from '@repo/ui/components/alert';
 import { Badge } from '@repo/ui/components/badge';
 import { Field, FieldLabel } from '@repo/ui/components/field';
-import { AnimatedShinyText } from '@repo/ui/components/magicui/animated-shiny-text';
-import { DotPattern } from '@repo/ui/components/magicui/dot-pattern';
 import { cn } from '@repo/ui/lib/utils';
 
 import { RevealWords } from './Reveal';
+import { LotusDivider } from './ornaments';
 
 export function Container({ className, ...props }: ComponentProps<'div'>) {
   return (
@@ -69,15 +68,12 @@ export function Backdrop({ photo, dark }: { photo: string; dark?: boolean }) {
 export function Section({
   id,
   tint,
-  dots,
   className,
   children,
 }: {
   id?: string;
   /** A sand band instead of the cream page, to set sections apart. */
   tint?: boolean;
-  /** Faint red dots fading out from the middle. */
-  dots?: boolean;
   className?: string;
   children: ReactNode;
 }) {
@@ -90,15 +86,6 @@ export function Section({
         className,
       )}
     >
-      {dots && (
-        <DotPattern
-          width={22}
-          height={22}
-          className={`-z-10
-          [mask-image:radial-gradient(ellipse_at_center,white,transparent_70%)]
-          text-primary/25`}
-        />
-      )}
       <Container>{children}</Container>
     </section>
   );
@@ -119,20 +106,11 @@ export function SectionTitle({
     <div className="mb-12 flex flex-col items-center text-center sm:mb-16">
       <span
         className={cn(
-          'rounded-full border px-4 py-1.5 font-serif text-lg italic sm:text-xl',
-          dark
-            ? 'border-gold-light/40 text-gold-light'
-            : 'border-primary/20 bg-card/70',
+          'font-serif text-xl italic sm:text-2xl',
+          dark ? 'text-gold-light' : 'text-primary',
         )}
       >
-        {dark ? (
-          script
-        ) : (
-          // shine over the primary red; the text itself stays readable red
-          <AnimatedShinyText className="via-white/90 text-primary">
-            {script}
-          </AnimatedShinyText>
-        )}
+        {script}
       </span>
       <h2
         className={`mt-2 max-w-4xl font-serif text-5xl leading-[1.05] font-light
@@ -140,13 +118,7 @@ export function SectionTitle({
       >
         <RevealWords text={title} />
       </h2>
-      <span
-        aria-hidden
-        className={cn(
-          'mt-6 h-px w-16',
-          dark ? 'bg-gold-light/50' : 'bg-primary/40',
-        )}
-      />
+      <LotusDivider className={cn('mt-6', dark && 'text-gold-light')} />
     </div>
   );
 }
