@@ -22,15 +22,8 @@ import { PhotoUpload } from './PhotoUpload';
 import { Reveal } from './Reveal';
 import { RsvpForm } from './RsvpForm';
 import { WishWall } from './WishWall';
-import {
-  BACKDROPS,
-  Backdrop,
-  Container,
-  Marquee,
-  Section,
-  SectionTitle,
-} from './common';
-import { SongHy } from './ornaments';
+import { Container, Marquee, Section, SectionTitle } from './common';
+import { SongHy, SongHyWatermark } from './ornaments';
 
 export async function WeddingPage({
   invitation,
@@ -104,8 +97,8 @@ export async function WeddingPage({
         />
 
         {start.getTime() > Date.now() && (
-          <Section id="dem-nguoc">
-            <SectionTitle script="Đếm ngược" title="Tới ngày chung đôi" />
+          <Section id="dem-nguoc" red>
+            <SectionTitle script="Đếm ngược" title="Tới ngày chung đôi" dark />
             <Countdown target={start.toISOString()} />
           </Section>
         )}
@@ -214,10 +207,10 @@ export async function WeddingPage({
         </Section>
 
         <footer
-          className={`relative isolate overflow-hidden bg-foreground pt-24 pb-12
-            text-background`}
+          className={`relative isolate overflow-hidden bg-primary pt-24 pb-12
+            text-primary-foreground`}
         >
-          <Backdrop photo={BACKDROPS.footer} dark />
+          <SongHyWatermark className="text-primary-foreground/[0.07]" />
           <p className="text-center font-serif text-2xl text-gold-light italic">
             Hân hạnh được đón tiếp
           </p>
@@ -229,9 +222,9 @@ export async function WeddingPage({
           <Container>
             <div
               className={`mt-10 flex flex-col items-center gap-1 text-center
-                text-sm text-background/70`}
+                text-sm text-primary-foreground/80`}
             >
-              <span className="font-serif text-2xl text-background tabular-nums">
+              <span className="font-serif text-2xl tabular-nums">
                 {day} . {month} . {year}
               </span>
               <span className="capitalize">{lunarDate}</span>
