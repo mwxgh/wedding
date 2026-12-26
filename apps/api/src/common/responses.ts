@@ -87,7 +87,7 @@ export const adminTaskInclude = {
 // ---------- Public ----------
 
 export interface PublicWeddingData {
-  info: WeddingInfo | null;
+  info: Omit<WeddingInfo, 'budget'> | null;
   events: Event[];
   giftChannels: Side[];
 }
@@ -107,6 +107,7 @@ export interface PublicInvitationData {
   name: string;
   side: Side;
   maxGuests: number;
+  showGift: boolean;
   guests: { name: string; isChild: boolean }[];
   events: PublicEventData[];
 }

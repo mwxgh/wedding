@@ -50,6 +50,8 @@ export class WeddingInfoDto implements WeddingInfoInput {
   @DateStringField({ optional: true }) weddingDate?: string;
   @StringField({ optional: true }) story?: string;
   @StringField({ optional: true }) coverPhotoKey?: string;
+  @StringField({ optional: true, nullable: true, maxLength: 5000 })
+  guestInfo?: string | null;
 }
 
 const TIME = { pattern: TIME_PATTERN };
@@ -108,6 +110,7 @@ export class InvitationDto implements InvitationInput {
     string | null;
   @PhoneField({ optional: true, nullable: true }) phone?: string | null;
   @StringField({ optional: true, nullable: true }) note?: string | null;
+  @BooleanField({ optional: true }) showGift?: boolean;
   @ClassField(() => GuestDto, { optional: true, each: true })
   guests?: GuestDto[];
   @UuidField({ version: '7', optional: true, each: true, uniqueItems: true })

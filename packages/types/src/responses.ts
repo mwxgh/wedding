@@ -37,7 +37,8 @@ import type { Json, With } from './helpers.js';
 // ---------- Public ----------
 
 export interface PublicWedding {
-  info: WeddingInfo | null;
+  /** The budget is admin-only. */
+  info: Omit<WeddingInfo, 'budget'> | null;
   events: Event[];
   /** Families that can receive an online gift (payOS configured). */
   giftChannels: Side[];
@@ -58,6 +59,8 @@ export interface PublicInvitation {
   name: string;
   side: Side;
   maxGuests: number;
+  /** False hides the online gift box for this guest. */
+  showGift: boolean;
   guests: { name: string; isChild: boolean }[];
   events: PublicEvent[];
 }
