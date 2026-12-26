@@ -1,10 +1,9 @@
-import { BorderBeam } from '@repo/ui/components/magicui/border-beam';
-
 import { dateParts, formatTime } from '../_lib/format';
 import { Reveal, RevealWords } from './Reveal';
+import { Monogram } from './ornaments';
 
 /**
- * The formal "báo hỷ" as a card a red light circles: the families, the announcement
+ * The formal "báo hỷ" as a framed card under the couple's seal: the families, the announcement
  * line, the couple, when and where; on personal pages the guest's invitation
  * follows as a rose card.
  */
@@ -40,12 +39,16 @@ export function Announcement({
             px-6 py-12 text-center
             shadow-[0_30px_80px_-40px_rgb(154_27_30/0.35)] sm:px-14 sm:py-16`}
         >
-          <BorderBeam
-            size={140}
-            duration={10}
-            borderWidth={1.5}
-            colorFrom="#9a1b1e"
-            colorTo="#e0ceaa"
+          {/* gold hairline frame inset from the edge, as on printed cards */}
+          <span
+            aria-hidden
+            className={`pointer-events-none absolute inset-3 rounded-[2rem]
+              border border-gold/35 sm:inset-4`}
+          />
+          <Monogram
+            groomName={groomName}
+            brideName={brideName}
+            className="mb-10 text-base"
           />
           {hasFamilies && (
             <div className="grid grid-cols-2 gap-6 sm:gap-12">

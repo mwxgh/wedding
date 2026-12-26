@@ -104,7 +104,7 @@ export async function WeddingPage({
         />
 
         {start.getTime() > Date.now() && (
-          <Section id="dem-nguoc" dots>
+          <Section id="dem-nguoc">
             <SectionTitle script="Đếm ngược" title="Tới ngày chung đôi" />
             <Countdown target={start.toISOString()} />
           </Section>
@@ -154,7 +154,7 @@ export async function WeddingPage({
         )}
 
         {invitation && invitation.events.length > 0 && (
-          <Section id="rsvp" tint dots>
+          <Section id="rsvp" tint>
             <SectionTitle script="Xác nhận tham dự" title="Bạn sẽ đến chứ?" />
             <Reveal>
               <RsvpForm invitation={invitation} />
@@ -192,7 +192,7 @@ export async function WeddingPage({
           </Section>
         )}
 
-        <Section id="loi-chuc" dots>
+        <Section id="loi-chuc">
           <SectionTitle
             script="Sổ lưu bút"
             title="Lời chúc gửi đôi uyên ương"

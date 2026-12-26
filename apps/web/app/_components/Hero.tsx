@@ -10,13 +10,12 @@ import {
 } from 'motion/react';
 
 import { EnvelopeIntro } from '@repo/ui/components/envelope-intro';
-import { ShimmerButton } from '@repo/ui/components/magicui/shimmer-button';
 import { requestSoundPlay } from '@repo/ui/components/sound-toggle';
 
 import { dateParts } from '../_lib/format';
 import { RevealWords } from './Reveal';
 import { BACKDROPS, unsplash } from './common';
-import { SongHy } from './ornaments';
+import { Monogram, SongHy } from './ornaments';
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
@@ -144,6 +143,9 @@ export function Hero({
         </motion.p>
 
         <div className="flex flex-col items-center">
+          <motion.div {...fadeIn(0)} className="mb-6">
+            <Monogram groomName={groomName} brideName={brideName} />
+          </motion.div>
           <div
             role="heading"
             aria-level={1}
@@ -185,18 +187,19 @@ export function Hero({
           </motion.div>
 
           <motion.div {...fadeIn(1.5)} className="mt-10">
-            <ShimmerButton
-              type="button"
-              // a hash change jumps like a link and keeps the section in the URL
-              onClick={() => (window.location.hash = cta.href)}
-              background="var(--primary)"
-              shimmerColor="#f5d9a8"
-              className={`h-12 px-7 text-base font-medium shadow-lg
-                shadow-black/30 focus-visible:ring-2 focus-visible:ring-white
-                focus-visible:outline-none`}
+            {/* a pressed-paper red button: light top edge, gold hairline */}
+            <a
+              href={cta.href}
+              className={`inline-flex h-12 items-center rounded-full border
+                border-gold-light/50 bg-primary px-7 text-base font-medium
+                text-primary-foreground
+                shadow-[inset_0_1px_0_rgb(255_255_255/0.25),0_10px_24px_-10px_rgb(0_0_0/0.6)]
+                transition-transform hover:-translate-y-0.5 focus-visible:ring-2
+                focus-visible:ring-white focus-visible:outline-none
+                active:translate-y-0 motion-reduce:transition-none`}
             >
               {cta.label}
-            </ShimmerButton>
+            </a>
           </motion.div>
         </div>
       </motion.div>
