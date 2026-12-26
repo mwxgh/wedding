@@ -1000,8 +1000,7 @@ function Thanks({
         onClick={onAgain}
         className="mt-2 max-sm:h-11"
       >
-        <GiftIcon data-icon="inline-start" aria-hidden />
-        Gửi thêm một món quà
+        Quay lại
       </Button>
     </div>
   );

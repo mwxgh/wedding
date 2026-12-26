@@ -71,6 +71,7 @@ interface FormState {
   groupName: string;
   phone: string;
   note: string;
+  showGift: boolean;
   guests: GuestForm[];
   eventIds: string[];
   tables: Record<string, string>; // eventId -> tableId
@@ -84,6 +85,7 @@ const emptyForm = (eventIds: string[]): FormState => ({
   groupName: '',
   phone: '',
   note: '',
+  showGift: true,
   guests: [],
   eventIds,
   tables: {},
@@ -98,6 +100,7 @@ const toForm = (inv: AdminInvitation): FormState => ({
   groupName: inv.groupName ?? '',
   phone: inv.phone ?? '',
   note: inv.note ?? '',
+  showGift: inv.showGift,
   guests: inv.guests.map((g) => ({
     name: g.name,
     isChild: g.isChild,
@@ -825,6 +828,21 @@ export default function InvitationsPage() {
                 })}
               </div>
             </FormField>
+
+            <label className="flex items-start gap-3 text-sm">
+              <Checkbox
+                checked={form.showGift}
+                onCheckedChange={(checked) => set({ showGift: checked })}
+                className="mt-0.5"
+              />
+              <span>
+                Hiện hộp mừng cưới trên thiệp này
+                <span className="block text-muted-foreground">
+                  Tắt cho người lớn tuổi hoặc khách mà QR chuyển khoản có thể
+                  gây ngại.
+                </span>
+              </span>
+            </label>
 
             <FormField label="Ghi chú nội bộ">
               <Textarea

@@ -26,6 +26,7 @@ import {
   CardHeader,
   CardTitle,
 } from '@repo/ui/components/card';
+import { FieldDescription } from '@repo/ui/components/field';
 import { Input } from '@repo/ui/components/input';
 import { Skeleton } from '@repo/ui/components/skeleton';
 import { toast } from '@repo/ui/components/sonner';
@@ -49,7 +50,14 @@ const emptyInfo = {
   brideParents: '',
   groomParents: '',
   story: '',
+  guestInfo: '',
 };
+
+const GUEST_INFO_EXAMPLE = `Trang phục?
+Lịch sự, tông màu trầm hoặc pastel.
+
+Gửi xe ở đâu?
+Có chỗ gửi xe máy và ô tô ngay cổng.`;
 
 type Timings = Record<string, EventTimingInput & EventVenueInput>;
 
@@ -95,6 +103,7 @@ export default function SettingsPage() {
             brideParents: wedding.brideParents ?? '',
             groomParents: wedding.groomParents ?? '',
             story: wedding.story ?? '',
+            guestInfo: wedding.guestInfo ?? '',
           }
         : emptyInfo,
     [wedding],
@@ -187,6 +196,7 @@ export default function SettingsPage() {
     // the date only travels with the very first save
     const body: WeddingInfoInput = {
       ...info,
+      guestInfo: info.guestInfo.trim() || null,
       weddingDate: wedding ? undefined : day || undefined,
     };
     setSaving('info');
@@ -407,6 +417,20 @@ export default function SettingsPage() {
                     value={info.story}
                     onChange={(e) => setI({ story: e.target.value })}
                   />
+                </FormField>
+                <FormField label="Thông tin cho khách" htmlFor="guest-info">
+                  <Textarea
+                    id="guest-info"
+                    rows={8}
+                    aria-describedby="guest-info-help"
+                    placeholder={GUEST_INFO_EXAMPLE}
+                    value={info.guestInfo}
+                    onChange={(e) => setI({ guestInfo: e.target.value })}
+                  />
+                  <FieldDescription id="guest-info-help">
+                    Mỗi mục cách nhau một dòng trống: dòng đầu là câu hỏi, các
+                    dòng sau là câu trả lời. Để trống thì trang cưới ẩn mục này.
+                  </FieldDescription>
                 </FormField>
               </CardContent>
               <CardFooter className="justify-end">

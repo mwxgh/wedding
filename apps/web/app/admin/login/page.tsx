@@ -16,7 +16,6 @@ import type {
   LoginRequest,
   LoginResponse,
   PublicWedding,
-  WeddingInfo,
 } from '@repo/types';
 import { Button, buttonVariants } from '@repo/ui/components/button';
 import { Input } from '@repo/ui/components/input';
@@ -68,7 +67,7 @@ function GoogleMark() {
  * The couple's announcement as a printed card: ivory paper, burgundy ink and a
  * gold rule, the same in both themes because it is a physical thing.
  */
-function AnnouncementCard({ info }: { info: WeddingInfo | null }) {
+function AnnouncementCard({ info }: { info: PublicWedding['info'] }) {
   const date = info ? dateParts(info.weddingDate) : null;
   return (
     <figure
@@ -140,7 +139,7 @@ export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [google, setGoogle] = useState(false);
   const [newToken, setNewToken] = useState<string | null>(null);
-  const [info, setInfo] = useState<WeddingInfo | null>(null);
+  const [info, setInfo] = useState<PublicWedding['info']>(null);
 
   useEffect(() => {
     // Google sign-in lands here with #token=… (success) or ?error=…
